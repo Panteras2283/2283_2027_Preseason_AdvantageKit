@@ -42,6 +42,7 @@ public class Intake extends SubsystemBase {
   public void up() {
     feeding = false;
     io.setPivotPositions(IntakeConstants.LeftUpPos, IntakeConstants.RightUpPos);
+    io.setFeederDutyCycle(0);
   }
 
   public void outtake() {

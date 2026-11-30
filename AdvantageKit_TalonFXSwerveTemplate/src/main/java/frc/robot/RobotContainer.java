@@ -15,16 +15,12 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Rotation3d;
 import edu.wpi.first.math.geometry.Transform3d;
 import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.RobotController;
 import edu.wpi.first.wpilibj.GenericHID;
 import edu.wpi.first.wpilibj.XboxController;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import edu.wpi.first.wpilibj2.command.button.Trigger;
 import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.commands.DriveCommands;
 import frc.robot.commands.DriveToPoseCommands;
@@ -60,7 +56,7 @@ public class RobotContainer {
   private static final String LIMELIGHT_NAME = "limelight-three";
   private static final String PHOTON_CAMERA_NAME = "arducam_left";
   private static final Transform3d ROBOT_TO_PHOTON_CAMERA =
-    new Transform3d(new Translation3d(-0.34, 0.35025, 0.52), new Rotation3d(0, 0, Math.PI));
+      new Transform3d(new Translation3d(-0.34, 0.35025, 0.52), new Rotation3d(0, 0, Math.PI));
 
   // Controller
   private final CommandXboxController joystick = new CommandXboxController(0);
@@ -75,7 +71,6 @@ public class RobotContainer {
   private final Vision vision;
   private final superstructure superstructure;
   private final Turret turret;
-
 
   // Dashboard inputs
   private final LoggedDashboardChooser<Command> autoChooser;
@@ -149,19 +144,21 @@ public class RobotContainer {
       }
     }
 
-    if (Constants.currentMode == Constants.Mode.REAL){
-      vision = new Vision(
-      drive, 
-      new VisionIOLimelight(LIMELIGHT_NAME),
-      new VisionIOPhotonVision(PHOTON_CAMERA_NAME, ROBOT_TO_PHOTON_CAMERA));
-    }else{
+    if (Constants.currentMode == Constants.Mode.REAL) {
+      vision =
+          new Vision(
+              drive,
+              new VisionIOLimelight(LIMELIGHT_NAME),
+              new VisionIOPhotonVision(PHOTON_CAMERA_NAME, ROBOT_TO_PHOTON_CAMERA));
+    } else {
       vision = new Vision(drive, new VisionIOSim(), new VisionIOSim());
     }
 
     superstructure =
-      new superstructure(turret, shooter, kicker, spindexer, drive ::getPose, drive::getChassisSpeeds, operator);
+        new superstructure(
+            turret, shooter, kicker, spindexer, drive::getPose, drive::getChassisSpeeds, operator);
 
-      //Named Commands for Autonomous period
+    // Named Commands for Autonomous period
     NamedCommands.registerCommand("Feed", Commands.run(intake::down, intake));
     NamedCommands.registerCommand("toggleShoot", Commands.runOnce(superstructure::toggleShooting));
     NamedCommands.registerCommand("shake feeder", IntakeCommands.shakeFeeder(intake));
@@ -192,11 +189,11 @@ public class RobotContainer {
     CommandScheduler.getInstance().schedule(FollowPathCommand.warmupCommand());
   }
 
-  private double getDynamicMaxSpeed(){
-    if (superstructure.isShooting()||superstructure.wantsShoot()){
+  private double getDynamicMaxSpeed() {
+    if (superstructure.isShooting() || superstructure.wantsShoot()) {
       return SHOOTING_MAX_SPEED_MPS;
     }
-    if(intake.isFeeding()){
+    if (intake.isFeeding()) {
       return FEEDING_MAX_SPEED_MPS;
     }
     return drive.getMaxLinearSpeedMetersPerSec();
@@ -226,7 +223,6 @@ public class RobotContainer {
     joystick.a().whileTrue(Commands.run(drive::stopWithX, drive));
 
     // Switch to X pattern when X button is pressed
-    
 
     // Reset gyro to 0° when B button is pressed
     joystick
@@ -238,29 +234,42 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)))
                 .ignoringDisable(true));
 
-    joystick.rightBumper().whileTrue(DriveToPoseCommands.preciseDriveToPose(drive, 
-    Constants.AutopilotConstants.kPathConstraints, ()-> 0, ()->2, joystick, operator));
+    joystick
+        .rightBumper()
+        .whileTrue(
+            DriveToPoseCommands.preciseDriveToPose(
+                drive,
+                Constants.AutopilotConstants.kPathConstraints,
+                () -> 0,
+                () -> 2,
+                joystick,
+                operator));
 
-    joystick.pov(0).whileTrue(DriveToPoseCommands.fastDriveToPose(drive, Constants.AutopilotConstants.kPathConstraints, ()->1, ()->1));
+    joystick
+        .pov(0)
+        .whileTrue(
+            DriveToPoseCommands.fastDriveToPose(
+                drive, Constants.AutopilotConstants.kPathConstraints, () -> 1, () -> 1));
 
     operator.leftBumper().onTrue(Commands.runOnce(superstructure::toggleIdle));
     operator.rightBumper().onTrue(Commands.runOnce(superstructure::toggleShooting));
 
-    operator.pov(180).onTrue(Commands.runOnce(intake::down, intake));
+    operator.pov(180).whileTrue(Commands.run(intake::down, intake));
     operator.pov(180).onFalse(Commands.runOnce(intake::stop, intake));
-    operator.pov(0).onTrue(Commands.runOnce(intake::outtake, intake));
+    operator.pov(0).whileTrue(Commands.run(intake::outtake, intake));
     operator.pov(0).onFalse(Commands.runOnce(intake::stop, intake));
-    operator.pov(270).onTrue(Commands.runOnce(intake::up, intake));
+    operator.pov(270).onTrue(Commands.run(intake::up, intake));
 
     operator.a().whileTrue(IntakeCommands.shakeFeeder(intake).repeatedly());
     operator.a().onFalse(IntakeCommands.defaultCommand(intake));
 
-    operator.x().onTrue(Commands.runOnce(()->superstructure.toggleUnjam(true)));
-    operator.x().onFalse(Commands.runOnce(()->superstructure.toggleUnjam(false)));
+    operator.x().onTrue(Commands.runOnce(() -> superstructure.toggleUnjam(true)));
+    operator.x().onFalse(Commands.runOnce(() -> superstructure.toggleUnjam(false)));
 
-    operator.y().whileTrue(ShooterCommands.shootOverride(shooter, spindexer, superstructure, kicker));
+    operator
+        .y()
+        .whileTrue(ShooterCommands.shootOverride(shooter, spindexer, superstructure, kicker));
     operator.start().whileTrue(IntakeCommands.robotUnjam(intake, spindexer));
-
   }
 
   /**

@@ -13,31 +13,31 @@ import frc.robot.subsystems.superstructure.superstructure;
 
 /** Add your docs here. */
 public class ShooterCommands {
-    public ShooterCommands(){}
-        public static Command shootOverride(Shooter shooter, Spindexer spindexer, superstructure superstructure, Kicker kicker){
-            return Commands.run(
-                ()->{
-                    shooter.setTargetRPM(true, superstructure.getSolution().effectiveDistance());
-                    kicker.kick(0.85);
-                    spindexer.spinClockwise();
-                }, 
-                shooter,
-                spindexer,
-                kicker);
-        }
+  public ShooterCommands() {}
 
-        public static Command simpleShoot(
-            Shooter shooter, Kicker kicker, Spindexer spindexer, double rpm){
-        return Commands.run(
-            ()-> {
-                shooter.setRPM(true, rpm);
-                kicker.kick(0.85);
-                spindexer.spinClockwise();
-            },
-            shooter,
-            kicker,
-            spindexer);
-        }
-        
-        
+  public static Command shootOverride(
+      Shooter shooter, Spindexer spindexer, superstructure superstructure, Kicker kicker) {
+    return Commands.run(
+        () -> {
+          shooter.setTargetRPM(true, superstructure.getSolution().effectiveDistance());
+          kicker.kick(0.85);
+          spindexer.spinClockwise();
+        },
+        shooter,
+        spindexer,
+        kicker);
+  }
+
+  public static Command simpleShoot(
+      Shooter shooter, Kicker kicker, Spindexer spindexer, double rpm) {
+    return Commands.run(
+        () -> {
+          shooter.setRPM(true, rpm);
+          kicker.kick(0.85);
+          spindexer.spinClockwise();
+        },
+        shooter,
+        kicker,
+        spindexer);
+  }
 }

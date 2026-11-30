@@ -28,28 +28,30 @@ public class IntakeCommands {
 
   public static Command shakeFeeder(Intake intake) {
     return Commands.sequence(
-        Commands.runOnce(
-            () ->
-                intake.setPosition(IntakeConstants.LeftShakeUpPos, IntakeConstants.RightShakeUpPos),
-            intake),
-        Commands.waitUntil(
-            () ->
-                intake.isAtPosition(
-                    IntakeConstants.LeftShakeUpPos, IntakeConstants.RightShakeUpPos)),
-        Commands.runOnce(
-            () ->
-                intake.setPosition(
-                    IntakeConstants.LeftShakeDownPos, IntakeConstants.RightShakeDownPos),
-            intake),
-        Commands.waitUntil(
-            () ->
-                intake.isAtPosition(
-                    IntakeConstants.LeftShakeDownPos, IntakeConstants.RightShakeDownPos))).repeatedly();
+            Commands.runOnce(
+                () ->
+                    intake.setPosition(
+                        IntakeConstants.LeftShakeUpPos, IntakeConstants.RightShakeUpPos),
+                intake),
+            Commands.waitUntil(
+                () ->
+                    intake.isAtPosition(
+                        IntakeConstants.LeftShakeUpPos, IntakeConstants.RightShakeUpPos)),
+            Commands.runOnce(
+                () ->
+                    intake.setPosition(
+                        IntakeConstants.LeftShakeDownPos, IntakeConstants.RightShakeDownPos),
+                intake),
+            Commands.waitUntil(
+                () ->
+                    intake.isAtPosition(
+                        IntakeConstants.LeftShakeDownPos, IntakeConstants.RightShakeDownPos)))
+        .repeatedly();
   }
 
-  public static Command robotUnjam(Intake intake, Spindexer spindexer){
+  public static Command robotUnjam(Intake intake, Spindexer spindexer) {
     return Commands.parallel(
-        Commands.run(()-> spindexer.spin(SpindexerConstants.kUnjamRPM), spindexer),
-    shakeFeeder(intake));
+        Commands.run(() -> spindexer.spin(SpindexerConstants.kUnjamRPM), spindexer),
+        shakeFeeder(intake));
   }
 }
