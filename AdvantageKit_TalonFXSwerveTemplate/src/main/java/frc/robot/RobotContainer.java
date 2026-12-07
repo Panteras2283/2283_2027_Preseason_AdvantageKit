@@ -269,7 +269,7 @@ public class RobotContainer {
     operator
         .y()
         .whileTrue(ShooterCommands.shootOverride(shooter, spindexer, superstructure, kicker));
-    operator.start().whileTrue(IntakeCommands.robotUnjam(intake, spindexer));
+    operator.start().whileTrue(IntakeCommands.robotUnjam(intake, spindexer, superstructure));
   }
 
   /**

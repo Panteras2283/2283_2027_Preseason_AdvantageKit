@@ -25,11 +25,16 @@ public class ShooterCommands {
         },
         shooter,
         spindexer,
-        kicker);
+        kicker,
+        superstructure);
   }
 
   public static Command simpleShoot(
-      Shooter shooter, Kicker kicker, Spindexer spindexer, double rpm) {
+      Shooter shooter,
+      Kicker kicker,
+      Spindexer spindexer,
+      double rpm,
+      superstructure superstructure) {
     return Commands.run(
         () -> {
           shooter.setRPM(true, rpm);
@@ -38,6 +43,7 @@ public class ShooterCommands {
         },
         shooter,
         kicker,
-        spindexer);
+        spindexer,
+        superstructure);
   }
 }
