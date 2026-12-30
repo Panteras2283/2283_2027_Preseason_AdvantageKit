@@ -6,37 +6,65 @@
 
 # 2027 Preseason · AdvantageKit
 
-**HURAKÁN's code on Systemcore and WPILib 2027, built so you can watch and replay everything that happened on the robot.**
+**HURAKÁN's code, built so you can watch and replay everything that happened on the robot. In two projects: one for roboRIO and one for Systemcore.**
 
 [![Check](https://github.com/Panteras2283/2283_2027_Preseason_AdvantageKit/actions/workflows/check.yml/badge.svg)](https://github.com/Panteras2283/2283_2027_Preseason_AdvantageKit/actions/workflows/check.yml)
-![Systemcore](https://img.shields.io/badge/Systemcore-2027-6f42c1?style=flat-square)
-![WPILib 2027.1 beta](https://img.shields.io/badge/WPILib-2027.1_beta-ac2b37?style=flat-square)
-![Java 25](https://img.shields.io/badge/Java-25-f89820?style=flat-square)
-![AdvantageKit 27 beta](https://img.shields.io/badge/AdvantageKit-27_beta-111?style=flat-square)
-![Phoenix 6 27 beta](https://img.shields.io/badge/CTRE-Phoenix_6_27_beta-2ea44f?style=flat-square)
+![roboRIO WPILib 2026](https://img.shields.io/badge/roboRIO-WPILib_2026-ac2b37?style=flat-square)
+![Systemcore WPILib 2027.1 beta](https://img.shields.io/badge/Systemcore-WPILib_2027.1_beta-6f42c1?style=flat-square)
+![AdvantageKit](https://img.shields.io/badge/AdvantageKit-26_%7C_27_beta-111?style=flat-square)
 
-[🚀 Get started](#-get-started) · [🚦 Status](#-status) · [🎮 Controls](#-controls) · [🧩 How it works](#-how-it-works) · [🤝 Send a change](#-send-a-change) · [🗺️ Map](MAP.md) · [📖 Wiki](https://github.com/Panteras2283/2283_Wiki)
+[🧭 Which one do I open?](#-which-one-do-i-open) · [🚀 Get started](#-get-started) · [🎮 Controls](#-controls) · [🧩 How it works](#-how-it-works) · [🤝 Send a change](#-send-a-change) · [🗺️ Map](MAP.md) · [📖 Wiki](https://github.com/Panteras2283/2283_Wiki)
 
 </div>
 
-> [!IMPORTANT]
-> This code is for **Systemcore with WPILib 2027.1 beta**. It does not run on a roboRIO. It has not been tested on a robot yet: read [Status](#-status) before you deploy it.
+## 🧭 Which one do I open?
+
+It depends on the controller on the robot.
+
+```mermaid
+flowchart LR
+  Q{"Which controller<br/>does the robot have?"} -->|roboRIO| A["📁 AdvantageKit_TalonFXSwerveTemplate<br/>WPILib 2026"]
+  Q -->|Systemcore| B["🧪 Systemcore_Playground<br/>WPILib 2027.1 beta"]
+```
+
+| | `AdvantageKit_TalonFXSwerveTemplate` | [`Systemcore_Playground`](Systemcore_Playground/README.md) |
+|---|---|---|
+| Controller | roboRIO | **Systemcore only** |
+| WPILib and Java | 2026.2.1, Java 17 | 2027.1 beta, Java 25 |
+| Team number | ⚠️ 6328, the template's | 2283 |
+| Autonomous | PathPlanner: the template's example and 6 measurement tests | Not yet: PathPlanner has no 2027.1 version |
+| Simulation | Swerve | Swerve and every mechanism |
+| Field origin | Blue corner | Center |
+
+The playground started as a copy of the roboRIO project, for the same robot and with almost the same buttons. It has not been tested on a robot yet. They are separate: a change in one does not reach the other.
+
+> [!WARNING]
+> The roboRIO project still says team **6328** in `wpilib_preferences.json`, so it looks for that team's robot when you deploy. Ask the programming lead before you do.
 
 ## 🚀 Get started
 
-First time programming the robot? Go to [your first day](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/primer-dia/index.md) first (the team wiki is in Spanish). That guide uses WPILib 2026; both versions can live on the same laptop.
+First time programming the robot? Go to [your first day](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/primer-dia/index.en.md) first.
 
-1. **Install [WPILib 2027.1 beta](https://github.com/wpilibsuite/allwpilib/releases/tag/v2027.1-1.0-beta).** It brings Java 25 and its own VS Code. It needs Windows 11, macOS 15 or newer, or Ubuntu 26.04.
+**Systemcore?** Follow [the playground's guide](Systemcore_Playground/README.md#-get-started) instead: it has every step. These are for roboRIO:
+
+1. **Install [WPILib 2026.2.1](https://github.com/wpilibsuite/allwpilib/releases/tag/v2026.2.1).** It can live on the same laptop as 2027.
 2. **Clone:** `git clone https://github.com/Panteras2283/2283_2027_Preseason_AdvantageKit.git`. Do not put it inside OneDrive: it does not build there.
-3. **Open the inner folder:** `AdvantageKit_TalonFXSwerveTemplate`. If you open the outer one, WPILib does not recognize it.
+3. **Open the inner folder:** `AdvantageKit_TalonFXSwerveTemplate`, with 2026 WPILib VS Code. If you open the outer one, WPILib does not recognize it.
 4. **Build:** `Ctrl+Shift+P` (on Mac, `Cmd+Shift+P`) → **WPILib: Build Robot Code**.
-5. **Simulate:** `Ctrl+Shift+P` → **WPILib: Simulate Robot Code**, check **Sim GUI** (it is off by default here) and pick **Teleoperated**. To see the robot, open AdvantageScope → **File** → **Connect to Simulator** → `Odometry/Robot`. If the keyboard does not move it, drag **Keyboard 0** onto **Joystick[0]** in the simulator window.
+5. **Simulate:** `Ctrl+Shift+P` → **WPILib: Simulate Robot Code**, check **Sim GUI** (it is off by default here) and pick **Teleoperated**. Only the swerve is simulated.
 
 > [!CAUTION]
 > Deploy only with a mentor or the programming lead present. The first time, put the robot on blocks with the wheels off the ground. Call it out loud before enabling and keep someone at the Driver Station: `Enter` disables and the space bar is the emergency stop.
 
 > [!WARNING]
-> Deploying (`deploy`) from a branch whose name starts with `event` first makes an automatic commit of all your changes (`eventDeploy` in `build.gradle`). It is there so nothing gets lost at a competition; anywhere else, use another name.
+> Deploying (`deploy`) from a branch whose name starts with `event` first makes an automatic commit of everything you changed in the repo, including the other project (`eventDeploy` in `build.gradle`). It is there so nothing gets lost at a competition; anywhere else, use another name.
+
+### Every time the code starts
+
+When you turn the robot on, deploy or restart the code.
+
+- [ ] **Intake down and turret centered, before it starts.** The code takes that position as zero; otherwise the turret limits and the intake positions shift.
+- [ ] **Heading:** place the robot as the driver's **Start** row says in [Controls](#-controls) and press it. Otherwise the robot drives backwards on one of the alliances.
 
 <details>
 <summary>📖 Words you will see</summary>
@@ -49,59 +77,9 @@ First time programming the robot? Go to [your first day](https://github.com/Pant
 
 </details>
 
-## 🚦 Status
-
-Checked on December 30, 2026. Everything 2027 is in beta: check the versions again after kickoff (January 9).
-
-| Part | Version in the code | What the hardware needs |
-|---|---|---|
-| WPILib and GradleRIO | 2027.1-1.0-beta | Systemcore with a 2027.1.x image and FIRST Driver Station 2027.1 |
-| AdvantageKit | 27.0.0-beta-1 | AdvantageScope 27 |
-| Phoenix 6 | 27.0.0-beta-1 | Firmware 27.0.x on Talon FX, CANcoder, Pigeon 2 and CANivore |
-| REVLib | 2027.0.0-beta-1 | Firmware 27.0.1 on SPARK MAX and SPARK Flex |
-| PhotonLib | v2027.0.0-beta-1 | The same version on the coprocessor. With a different one, **the robot code crashes** |
-| Limelight | bundled with WPILib | Firmware 2027.0. Do not go past it without checking `VisionIOLimelight.java` |
-
-### What is blocked
-
-- **Autonomous and automatic positions:** PathPlanner has no version for WPILib 2027.1; the latest one (2027.0.0-alpha-4.1) is for an earlier alpha. The list only has `None` and measurement tests. What we already had (9 positions and their gains) is still in commit `e9a156a`.
-- **The 2027 field:** targets and size are the 2026 ones (REBUILT).
-
-### Before you move it for the first time
-
-- [ ] **Systemcore:** updated and with the team number set. The [wiki guide](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/systemcore/index.md) takes it from the box to enabled.
-- [ ] **Wiring:** mechanisms on Systemcore port **S1** and swerve on the CANivore. If that is not how it is wired, change `CanBuses.java`.
-- [ ] **CAN:** measure 60 Ω on each bus, with the robot off, and make sure no alert says `Disconnected`. If something is missing, follow the [CAN guide](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/can/index.md).
-- [ ] **CANivore:** at `robot.local`, with **Add Package**, install CTRE's [`canivore-usb`](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) package on Systemcore.
-- [ ] **Firmware:** CTRE motors and sensors with Phoenix Tuner X Preview; SPARKs with REV Hardware Client 2.
-- [ ] **USB drive:** put one in Systemcore, formatted as FAT32. Without it nothing gets recorded.
-- [ ] **Limelight:** when you move to 2027 firmware, flip the sign of *side* and *pitch* yourself in each pipeline, only once.
-- [ ] **PhotonVision:** import the field again (**2026-rebuilt-welded**, from WPILib 2027). One saved in 2026 carries the old origin.
-- [ ] **Cameras:** with the robot still in a known spot, compare `Vision/Camera0` and `Vision/Camera1` with where it really is. Repeat it if you change their firmware.
-- [ ] **Direction:** on blocks, check that pushing the stick forward drives it away from you on **both** alliances.
-- [ ] **Turret:** compare where it points in AdvantageScope before you feed game pieces.
-
-### The CAN ports
-
-Talon FX and SPARK motors can share S1 because Systemcore starts every port in **classic CAN**. Do not switch a port that has SPARKs to CAN FD: move them to another one first and change `kSparksPort`. The swerve's CANivore does use CAN FD, and everything there is CTRE.
-
-### Every time you turn it on
-
-- [ ] **Intake down and turret centered.** The code takes that position as zero; otherwise the turret limits and the intake positions shift.
-- [ ] **Heading:** robot facing away from you, then press **Start**. On the blue alliance, without this it drives backwards.
-
-### The field origin moved
-
-WPILib 2027 puts **(0, 0) at the center**, with +X toward the **blue** wall. It used to be the blue corner, with +X toward red. A number copied as is from 2026 compiles, but aims wrong.
-
-```mermaid
-flowchart LR
-  R["🟥 Red wall<br/>x = −8.27"] --- C(("0, 0")) --- A["🟦 Blue wall<br/>x = +8.27"]
-```
-
-To convert a 2026 point: `x = 8.27 − x`, `y = 4.035 − y`, and add 180° to the angle.
-
 ## 🎮 Controls
+
+They are the same in both projects, except where it says so.
 
 ### 🕹️ Driver (port 0)
 
@@ -110,11 +88,12 @@ To convert a 2026 point: `x = 8.27 − x`, `y = 4.035 − y`, and add 180° to t
 | **Left stick** | Move, relative to the field |
 | **Right stick X** | Turn |
 | **A** | Wheels in an X while you hold it |
-| **Start** | Set the heading: face it away from you and press |
+| **Start** | Set the heading. Systemcore: face the robot away from you. roboRIO: face it away from you on blue and **toward you on red** |
+| **RB** and **D-pad ↑** (hold) | The robot drives itself to a saved position, one per button; let go to stop. roboRIO only. ⚠️ Only with a clear field, after **Start** and with the cameras seeing tags. On red the position is mirrored, not rotated: check it first |
 
-RB and D-pad ↑ (drive itself to a position) are off until PathPlanner 2027 comes out. B and LB do nothing here either, although they do [in Laguna](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/codigo/index.md).
+B and LB do nothing here, although they do [in Laguna](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/codigo/index.en.md).
 
-On the sticks, the top speed drops by itself: 1.0 m/s with `SHOOTING` on and 3.5 m/s while feeding game pieces. With the operator's **Y** it does not drop.
+On the sticks, the top speed drops by itself: 1.0 m/s with `SHOOTING` on and 3.5 m/s while feeding game pieces. The operator's **Y** alone does not lower it.
 
 ### 🕹️ Operator (port 1)
 
@@ -125,13 +104,16 @@ On the sticks, the top speed drops by itself: 1.0 m/s with `SHOOTING` on and 3.5
 | **Left stick X** | Correct the turret up to 10° in `SHOOTING`. Past 2° it stops feeding game pieces |
 | **X** (hold) | `UNJAM`: spindexer in reverse |
 | **Y** (hold) | Shoot without waiting for speed. It does not aim: the turret stays where it was |
-| **Start** (hold) | Clear a jam: shooter and kicker off, spindexer in reverse and shake the intake |
+| **Start** (hold) | Clear a jam: spindexer in reverse and shake the intake. ⚠️ On roboRIO the shooter and kicker keep spinning if they were on; on Systemcore they stop |
 | **A** (hold) | Shake the intake |
 | **D-pad ↓** (hold) | Lower the intake and pull game pieces in |
 | **D-pad ↑** (hold) | Push game pieces out |
-| **D-pad ←** | Raise the intake. ⚠️ It lowers by itself when you use another intake button or enable again: hands off |
+| **D-pad ←** | Raise the intake. ⚠️ It lowers by itself when you press or let go of another intake button, or enable again: hands off |
 
-The code names buttons by position: `faceDown` is A, `faceRight` is B, `faceLeft` is X and `faceUp` is Y. They come from `configureBindings()` in [`RobotContainer.java`](AdvantageKit_TalonFXSwerveTemplate/src/main/java/frc/robot/RobotContainer.java).
+> [!CAUTION]
+> `IDLE` and `SHOOTING` stay on when you disable. When you enable again, the turret moves and the shooter spins, and it can shoot. Turn them off first.
+
+They come from `configureBindings()` in `RobotContainer.java`: [roboRIO](AdvantageKit_TalonFXSwerveTemplate/src/main/java/frc/robot/RobotContainer.java) and [Systemcore](Systemcore_Playground/src/main/java/frc/robot/RobotContainer.java).
 
 ## 🧩 How it works
 
@@ -144,13 +126,13 @@ flowchart TD
   S --> I{{"IO interface"}}
   I -->|robot| R["IOReal<br/>motors and sensors"]
   I -->|computer| M["IOSim<br/>simulated physics"]
-  I -->|recorded log| P["IOBlank<br/>replays the log"]
+  I -->|recorded log| P["Empty IO<br/>replays the log"]
   S --> L[("📈 Log<br/>AdvantageScope")]
 ```
 
-[MAP.md](MAP.md#which-class-talks-to-the-hardware-in-each-mode) shows which class each mechanism uses. In simulation the cameras see nothing.
+That is the goal. In the roboRIO project only the swerve does it so far: the mechanisms use `IOReal` in every mode, even in simulation.
 
-Every motor warns you if it disconnects; the mechanism ones include their ID. In Elastic or AdvantageScope, open `AdvantageKit/RealOutputs/Alerts`.
+[MAP.md](MAP.md) shows which class each mechanism uses in each project. In simulation the cameras see nothing.
 
 ### Shooting
 
@@ -163,26 +145,25 @@ flowchart TD
   D --> O["⚫ OFF<br/>turret centered, everything off"]
 ```
 
-In `SHOOTING`, game pieces only go in when the turret is within 2° **and** the shooter has reached its speed (±15%) since you turned shooting on.
+In `SHOOTING`, game pieces only go in when the turret is within 2° **and** the shooter has reached its speed (±15%) at least once since you turned shooting on.
 
 ### Where everything is
+
+Most files have the same name in both projects; [MAP.md](MAP.md) lists them.
 
 | I want to change… | File |
 |---|---|
 | A button | `RobotContainer.java` |
 | A CAN ID or a mechanism PID | `IntakeConstants.java`, `KickerConstants.java`, `ShooterConstants.java`, `SpindexerConstants.java`, `TurretConstants.java` |
-| The mechanisms' CAN port | `CanBuses.java` |
-| The swerve | `TunerConstants.java`. It comes from Tuner X, but do not regenerate it without copying `driveGains`: it is tuned by hand |
+| The swerve | `TunerConstants.java`. It comes from Tuner X, but do not regenerate it without copying `driveGains`: it was scaled by hand and still needs tuning |
 | Shooter speed by distance | `ShootingTables.java` |
 | Shooting targets on the field | `superstructure.java` |
-| Field size | `FieldConstants.java` |
 | Which cameras there are | `RobotContainer.java` |
+| Positions for RB and D-pad ↑ | `Constants.java`. roboRIO only |
+| The mechanisms' CAN port | `CanBuses.java`. Systemcore only |
+| Field size | roboRIO: `Constants.java`. Systemcore: `FieldConstants.java` |
 
 The full list of motors, IDs and libraries is in [**MAP.md**](MAP.md), which is generated from the code.
-
-### Autonomous
-
-You pick it in the **FIRST Driver Station**, no longer in the dashboard. Always pick one, even if it is `None`, which does nothing: in simulation, it does not let you enable without a pick. The ones in the **Tests: these move the robot** group are for measuring; do not pick them in a match.
 
 ## 🤝 Send a change
 
@@ -191,11 +172,11 @@ flowchart LR
   A["🌿 Branch<br/>or your fork"] --> B["💻 Change"] --> C["🔨 Build<br/>and simulate"] --> D["📬 Draft PR"] --> E["👀 Someone else<br/>reviews it"] --> F["✅ main"]
 ```
 
-- No permission on the repo? Make a **Fork** and send the PR from there, as in [your first day](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/primer-dia/index.md).
-- Open it as a **draft** and mark it ready once you have tested it in the simulator. Nothing reaches the robot without that.
-- **Language:** code, commits and PRs are in English. Docs are in English and Spanish: if you change `README.md`, change `README.es.md` too.
-- One topic per PR. Say what was tested on the robot and what was not.
-- GitHub builds every PR and looks for repeated CAN IDs. If [MAP.md](MAP.md) is out of date, it warns you.
+- No permission on the repo? Make a **Fork** and send the PR from there, as in [your first day](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/primer-dia/index.en.md).
+- Open it as a **draft** and mark it ready once you have tested it in the simulator. Nothing reaches the robot without that. In the roboRIO project the simulator only tests the swerve: try the mechanisms on blocks, with a mentor.
+- **Language:** code, commits and PRs are in English. Docs are in English and Spanish: if you change a `.md`, change its `.es.md` too.
+- One topic and one project per PR. Say what was tested on the robot and what was not.
+- GitHub builds both projects on every PR and looks for repeated CAN IDs in each one. If [MAP.md](MAP.md) is out of date, it warns you.
 - If you changed IDs, files or libraries: `python3 tools/repo_map.py` (on Windows, `py tools/repo_map.py`).
 - The repo is public: no passwords and no student data.
 
@@ -205,7 +186,6 @@ flowchart LR
 
 ## 📚 More
 
-- [Team wiki](https://panteras2283.github.io/2283_Wiki/), in Spanish: [first day](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/primer-dia/index.md), [CAN](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/can/index.md), [wiring](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/cables/index.md), [tuning a mechanism](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/ajuste/index.md), [Systemcore](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/systemcore/index.md) and [code from other years](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/codigo/index.md).
-- [What is new in WPILib 2027](https://docs.wpilib.org/en/latest/docs/yearly-overview/yearly-changelog.html) and its [coordinate system](https://docs.wpilib.org/en/latest/docs/software/basic-programming/coordinate-system.html).
+- [Team wiki](https://panteras2283.github.io/2283_Wiki/): [first day](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/primer-dia/index.en.md), [CAN](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/can/index.en.md), [wiring](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/cables/index.en.md), [tuning a mechanism](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/ajuste/index.en.md), [Systemcore](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/systemcore/index.en.md) and [code from other years](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/codigo/index.en.md).
 - [HURAKÁN 2026](https://github.com/Panteras2283/2283_2026_Rebuilt_Laguna/tree/bf1bb334775830165524f1f95541d5f4f65d6d27/SwerveWithPathPlanner): the code it competed with in Laguna, for roboRIO.
-- Based on the [AdvantageKit TalonFX Swerve template](https://docs.advantagekit.org/getting-started/template-projects/talonfx-swerve-template). Licenses: [AdvantageKit](AdvantageKit_TalonFXSwerveTemplate/AdvantageKit-License.md) and [WPILib](AdvantageKit_TalonFXSwerveTemplate/WPILib-License.md).
+- Based on the [AdvantageKit TalonFX Swerve template](https://docs.advantagekit.org/getting-started/template-projects/talonfx-swerve-template). Each project carries the AdvantageKit and WPILib licenses.
