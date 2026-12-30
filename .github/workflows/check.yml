@@ -10,19 +10,28 @@ permissions:
   contents: read
 
 jobs:
-  robot:
-    name: Build robot code
+  build:
+    name: Build ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # one project failing does not hide the other
+      matrix:
+        include:
+          - name: roboRIO project (2026)
+            folder: AdvantageKit_TalonFXSwerveTemplate
+            java: 17
+          - name: Systemcore playground (2027)
+            folder: Systemcore_Playground
+            java: 25
     defaults:
       run:
-        working-directory: AdvantageKit_TalonFXSwerveTemplate
+        working-directory: ${{ matrix.folder }}
     steps:
       - uses: actions/checkout@v7
-      # WPILib 2027 needs Java 25. The roboRIO container is no longer needed.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 25
+          java-version: ${{ matrix.java }}
       - run: sh gradlew build
 
   map:

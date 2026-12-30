@@ -1,3 +1,9 @@
+## Which project
+
+- [ ] `AdvantageKit_TalonFXSwerveTemplate` (roboRIO, WPILib 2026)
+- [ ] `Systemcore_Playground` (Systemcore, WPILib 2027.1 beta)
+- [ ] Docs, map or checks only
+
 ## What changes
 
 **Before:**
@@ -16,7 +22,7 @@
 
 - [ ] If it was not simulated, the PR is a **draft**
 - [ ] Code, comments and commits are in English
-- [ ] If I changed docs, I updated both languages (`README.md` and `README.es.md`, `CLAUDE.md` and `CLAUDE.es.md`)
+- [ ] If I changed docs, I updated both languages (each `.md` and its `.es.md`)
 - [ ] If I changed CAN IDs, files or libraries, I ran `python3 tools/repo_map.py` and committed `MAP.md` and `MAP.es.md`
 - [ ] If I changed buttons, I updated the controls table in the README
 - [ ] No passwords, keys or personal student data
