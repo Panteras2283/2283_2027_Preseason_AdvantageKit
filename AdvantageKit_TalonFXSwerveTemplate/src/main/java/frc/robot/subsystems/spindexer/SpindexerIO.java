@@ -5,8 +5,10 @@
 package frc.robot.subsystems.spindexer;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.GenerateBlank;
 
 /** Add your docs here. */
+@GenerateBlank
 public interface SpindexerIO {
   @AutoLog
   public static class SpindexerIOInputs {

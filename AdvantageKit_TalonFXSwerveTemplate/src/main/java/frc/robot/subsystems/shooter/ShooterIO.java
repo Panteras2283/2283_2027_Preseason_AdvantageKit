@@ -5,12 +5,15 @@
 package frc.robot.subsystems.shooter;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.GenerateBlank;
 
 /** Add your docs here. */
+@GenerateBlank
 public interface ShooterIO {
   @AutoLog
   public static class ShooterIOInputs {
-    public boolean shooterConnected = false;
+    public boolean flywheelLeftConnected = false;
+    public boolean flywheelRightConnected = false;
     public double FlywheelLeftRPM = 0.0;
     public double FlywheelRightRPM = 0.0;
     public double appliedVolts = 0.0;

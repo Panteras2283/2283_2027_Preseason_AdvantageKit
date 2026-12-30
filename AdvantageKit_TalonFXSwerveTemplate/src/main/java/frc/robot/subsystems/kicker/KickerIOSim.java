@@ -12,9 +12,10 @@ public class KickerIOSim implements KickerIO {
   @Override
   public void updateInputs(KickerIOInputs inputs) {
     inputs.kickerConnected = true;
-    inputs.kickerAppliedPercent = kickerPercent;
+    inputs.kickerAppliedPercent = -kickerPercent; // KickerIOReal inverts this motor
     inputs.kickerCurrentAmps = Math.abs(kickerPercent) * 20.0;
 
+    inputs.rollerConnected = true;
     inputs.rollerAppliedPercent = rollerPercent;
     inputs.rollerCurrentAmps = Math.abs(rollerPercent) * 20.0;
   }

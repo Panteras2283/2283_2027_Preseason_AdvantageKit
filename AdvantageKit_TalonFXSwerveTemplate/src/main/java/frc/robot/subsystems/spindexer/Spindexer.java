@@ -4,13 +4,20 @@
 
 package frc.robot.subsystems.spindexer;
 
-import org.wpilib.command2.SubsystemBase;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 public class Spindexer extends SubsystemBase {
   private final SpindexerIO io;
   private final SpindexerIOInputsAutoLogged inputs = new SpindexerIOInputsAutoLogged();
+
+  private final Alert disconnectedAlert =
+      new Alert(
+          "Disconnected spindexer (ID " + SpindexerConstants.SpindexerMotorID + ").", Level.HIGH);
+
   /** Creates a new Spindexer. */
   public Spindexer(SpindexerIO io) {
     this.io = io;
@@ -20,6 +27,7 @@ public class Spindexer extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Spindexer", inputs);
+    disconnectedAlert.set(!inputs.connected);
   }
 
   public void spin(double rpm) {

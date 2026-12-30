@@ -4,11 +4,11 @@
 
 package frc.robot.subsystems.spindexer;
 
-import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.controller.SimpleMotorFeedforward;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
+import org.wpilib.math.util.UnitConversions;
 import org.wpilib.simulation.DCMotorSim;
 
 public class SpindexerIOSim implements SpindexerIO {
@@ -16,7 +16,8 @@ public class SpindexerIOSim implements SpindexerIO {
 
   private final DCMotorSim sim =
       new DCMotorSim(
-          Models.angularPositionFromPhysicalConstants(DCMotor.getNeoVortex(1), MOMENT_OF_INERTIA_KG_M2, 1.0),
+          Models.angularPositionFromPhysicalConstants(
+              DCMotor.getNeoVortex(1), MOMENT_OF_INERTIA_KG_M2, 1.0),
           DCMotor.getNeoVortex(1));
 
   private final PIDController controller =
@@ -30,20 +31,20 @@ public class SpindexerIOSim implements SpindexerIO {
   @Override
   public void updateInputs(SpindexerIOInputs inputs) {
     if (closedLoop) {
+      double velocityRPM =
+          UnitConversions.radiansPerSecondToRotationsPerMinute(sim.getAngularVelocity());
       appliedVolts =
           Math.clamp(
-              ff.calculate(targetRPM)
-                  + controller.calculate((sim.getAngularVelocity() * 60 / (2 * Math.PI)), targetRPM),
-              -12,
-              12);
+              ff.calculate(targetRPM) + controller.calculate(velocityRPM, targetRPM), -12.0, 12.0);
     }
     sim.setInputVoltage(appliedVolts);
     sim.update(0.02);
 
     inputs.connected = true;
-    inputs.velocityRPM = (sim.getAngularVelocity() * 60 / (2 * Math.PI));
+    inputs.velocityRPM =
+        UnitConversions.radiansPerSecondToRotationsPerMinute(sim.getAngularVelocity());
     inputs.appliedOutput = appliedVolts / 12.0;
-    inputs.currentAmps = Math.abs(sim.getCurrentDrawAmps());
+    inputs.currentAmps = Math.abs(sim.getMotorCurrent());
   }
 
   @Override

@@ -9,19 +9,24 @@ import com.revrobotics.RelativeEncoder;
 import com.revrobotics.ResetMode;
 import com.revrobotics.spark.ClosedLoopSlot;
 import com.revrobotics.spark.FeedbackSensor;
-import com.revrobotics.spark.SparkBase.ControlType;
 import com.revrobotics.spark.SparkClosedLoopController;
 import com.revrobotics.spark.SparkFlex;
+import com.revrobotics.spark.SparkLowLevel.ControlType;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.config.SparkFlexConfig;
+import frc.robot.CanBuses;
+import org.wpilib.math.filter.Debouncer;
 
 /** Add your docs here. */
 public class SpindexerIOReal implements SpindexerIO {
   private final SparkFlex SpindexerMotor =
-      new SparkFlex(SpindexerConstants.SpindexerMotorID, MotorType.kBrushless);
+      new SparkFlex(
+          CanBuses.kSparksPort, SpindexerConstants.SpindexerMotorID, MotorType.kBrushless);
   private final SparkClosedLoopController closedLoopController =
       SpindexerMotor.getClosedLoopController();
   private final RelativeEncoder encoder = SpindexerMotor.getEncoder();
+
+  private final Debouncer connectedDebounce = new Debouncer(0.5, Debouncer.DebounceType.FALLING);
 
   public SpindexerIOReal() {
     var config = new SparkFlexConfig();
@@ -34,10 +39,17 @@ public class SpindexerIOReal implements SpindexerIO {
 
   @Override
   public void updateInputs(SpindexerIOInputs inputs) {
-    inputs.connected = true;
-    inputs.velocityRPM = encoder.getVelocity();
-    inputs.appliedOutput = SpindexerMotor.getAppliedOutput();
-    inputs.currentAmps = SpindexerMotor.getOutputCurrent();
+    var velocity = encoder.getVelocity();
+    var appliedOutput = SpindexerMotor.getAppliedOutput();
+    var outputCurrent = SpindexerMotor.getOutputCurrent();
+
+    // get() returns the last known value when a signal is stale
+    inputs.connected =
+        connectedDebounce.calculate(
+            velocity.isValid() && appliedOutput.isValid() && outputCurrent.isValid());
+    inputs.velocityRPM = velocity.get();
+    inputs.appliedOutput = appliedOutput.get();
+    inputs.currentAmps = outputCurrent.get();
   }
 
   @Override
@@ -47,6 +59,6 @@ public class SpindexerIOReal implements SpindexerIO {
 
   @Override
   public void stop() {
-    SpindexerMotor.set(0);
+    SpindexerMotor.setThrottle(0);
   }
 }

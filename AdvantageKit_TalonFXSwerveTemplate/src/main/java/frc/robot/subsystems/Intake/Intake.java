@@ -4,14 +4,31 @@
 
 package frc.robot.subsystems.Intake;
 
-import org.wpilib.command2.SubsystemBase;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 public class Intake extends SubsystemBase {
   private final IntakeIO io;
   private final IntakeIOInputsAutoLogged inputs = new IntakeIOInputsAutoLogged();
 
+  private final Alert leftPivotAlert =
+      new Alert(
+          "Disconnected intake left pivot (ID " + IntakeConstants.PivotLeftID + ").", Level.HIGH);
+  private final Alert rightPivotAlert =
+      new Alert(
+          "Disconnected intake right pivot (ID " + IntakeConstants.PivotRightID + ").", Level.HIGH);
+  private final Alert leftFeederAlert =
+      new Alert(
+          "Disconnected intake left feeder (ID " + IntakeConstants.FeederLeftID + ").", Level.HIGH);
+  private final Alert rightFeederAlert =
+      new Alert(
+          "Disconnected intake right feeder (ID " + IntakeConstants.FeederRightID + ").",
+          Level.HIGH);
+
   private boolean feeding = false;
+
   /** Creates a new Intake. */
   public Intake(IntakeIO io) {
     this.io = io;
@@ -21,6 +38,10 @@ public class Intake extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Intake", inputs);
+    leftPivotAlert.set(!inputs.leftPivotConnected);
+    rightPivotAlert.set(!inputs.rightPivotConnected);
+    leftFeederAlert.set(!inputs.leftFeederConnected);
+    rightFeederAlert.set(!inputs.rightFeederConnected);
     // This method will be called once per scheduler run
   }
 
