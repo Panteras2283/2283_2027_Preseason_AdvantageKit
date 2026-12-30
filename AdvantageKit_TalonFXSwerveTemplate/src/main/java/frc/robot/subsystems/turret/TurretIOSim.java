@@ -4,13 +4,13 @@
 
 package frc.robot.subsystems.turret;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.controller.SimpleMotorFeedforward;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.wpilibj.simulation.DCMotorSim;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.controller.SimpleMotorFeedforward;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.simulation.DCMotorSim;
 
 /** Add your docs here. */
 public class TurretIOSim implements TurretIO {
@@ -18,7 +18,7 @@ public class TurretIOSim implements TurretIO {
 
   private final DCMotorSim sim =
       new DCMotorSim(
-          LinearSystemId.createDCMotorSystem(
+          Models.angularPositionFromPhysicalConstants(
               DCMotor.getKrakenX60(1), MOMENT_OF_INERTIA_KG_M2, TurretConstants.kGearRatio),
           DCMotor.getKrakenX60(1));
 
@@ -40,14 +40,14 @@ public class TurretIOSim implements TurretIO {
     if (closedLoop) {
       var setpoint = controller.getSetpoint();
       appliedVolts =
-          ff.calculate(setpoint.velocity) + controller.calculate(sim.getAngularPositionRotations());
+          ff.calculate(setpoint.velocity) + controller.calculate((sim.getAngularPosition() / (2 * Math.PI)));
     }
-    sim.setInputVoltage(MathUtil.clamp(appliedVolts, -12.0, 12.0));
+    sim.setInputVoltage(Math.clamp(appliedVolts, -12.0, 12.0));
     sim.update(0.02);
 
     inputs.turretConnected = true;
-    inputs.positionRotations = sim.getAngularPositionRotations();
-    inputs.velocityRotPerSec = sim.getAngularVelocityRPM() / 60.0;
+    inputs.positionRotations = (sim.getAngularPosition() / (2 * Math.PI));
+    inputs.velocityRotPerSec = (sim.getAngularVelocity() * 60 / (2 * Math.PI)) / 60.0;
     inputs.appliedVolts = appliedVolts;
     inputs.currentAmps = Math.abs(sim.getCurrentDrawAmps());
   }
@@ -56,7 +56,7 @@ public class TurretIOSim implements TurretIO {
   public void setPosition(double positionRotations) {
     closedLoop = true;
     controller.setGoal(
-        MathUtil.clamp(
+        Math.clamp(
             positionRotations,
             TurretConstants.kSoftLimitBackwardsRot,
             TurretConstants.kSoftLimitForwardRot));

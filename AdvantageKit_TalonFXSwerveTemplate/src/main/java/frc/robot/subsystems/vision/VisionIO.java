@@ -4,7 +4,7 @@
 
 package frc.robot.subsystems.vision;
 
-import edu.wpi.first.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose2d;
 import org.littletonrobotics.junction.AutoLog;
 
 /** Add your docs here. */
@@ -13,7 +13,7 @@ public interface VisionIO {
   public static class VisionIOInputs {
     public boolean connected = false;
     public boolean hasEstimate = false;
-    public Pose2d estimatedPose = Pose2d.kZero;
+    public Pose2d estimatedPose = Pose2d.ZERO;
     public double timestampSeconds = 0.0;
     public int tagCount = 0;
     public double avgTagDistanceMeters = 0.0;

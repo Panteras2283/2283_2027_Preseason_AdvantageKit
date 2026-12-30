@@ -4,17 +4,21 @@
 
 package frc.robot.subsystems.superstructure;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.button.CommandXboxController;
 import frc.robot.subsystems.kicker.Kicker;
 import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.spindexer.Spindexer;
@@ -53,14 +57,14 @@ public class superstructure extends SubsystemBase {
   private final Kicker kicker;
   private final Spindexer spindexer;
   private final Supplier<Pose2d> poseSupplier;
-  private final Supplier<ChassisSpeeds> speedSupplier;
+  private final Supplier<ChassisVelocities> speedSupplier;
   private final CommandXboxController operator;
 
   private final Timer unjamTimer = new Timer();
 
   private Translation2d currentTarget = BLUE_TARGET;
   private AimingSolution solution =
-      new AimingSolution(Rotation2d.kZero, 0, new Pose2d(BLUE_TARGET, Rotation2d.kZero));
+      new AimingSolution(Rotation2d.ZERO, 0, new Pose2d(BLUE_TARGET, Rotation2d.ZERO));
 
   private boolean wantsIdle = false;
   private boolean wantsShoot = false;
@@ -77,7 +81,7 @@ public class superstructure extends SubsystemBase {
       Kicker kicker,
       Spindexer spindexer,
       Supplier<Pose2d> poseSupplier,
-      Supplier<ChassisSpeeds> speedSupplier,
+      Supplier<ChassisVelocities> speedSupplier,
       CommandXboxController operator) {
     this.turret = turret;
     this.shooter = shooter;
@@ -144,9 +148,9 @@ public class superstructure extends SubsystemBase {
 
   private void updateTarget() {
     Pose2d robotPose = poseSupplier.get();
-    var alliance = DriverStation.getAlliance();
+    var alliance = MatchState.getAlliance();
 
-    if (alliance.isPresent() && alliance.get() == Alliance.Blue) {
+    if (alliance.isPresent() && alliance.get() == Alliance.BLUE) {
       if (robotPose.getX() >= BLUE_TARGET.getX() && robotPose.getY() >= MIDDLE_Y) {
         currentTarget = BLUE_NSL_TARGET;
       } else if (robotPose.getX() >= BLUE_TARGET.getX()) {
@@ -167,7 +171,7 @@ public class superstructure extends SubsystemBase {
 
   private AimingSolution calculateAiming() {
     Pose2d robotPose = poseSupplier.get();
-    ChassisSpeeds robotSpeeds = speedSupplier.get();
+    ChassisVelocities robotSpeeds = speedSupplier.get();
     double rawDistance = robotPose.getTranslation().getDistance(currentTarget);
     double estimatedExitVel = ShootingTables.ExitVelocityMap.get(rawDistance);
     return ShootingPhysics.calculateAimingSolution(
@@ -204,7 +208,7 @@ public class superstructure extends SubsystemBase {
   private void handleOff() {
     shooting = false;
     hasSpunUp = false;
-    turret.setGoal(Rotation2d.kZero);
+    turret.setGoal(Rotation2d.ZERO);
     shooter.stop();
     kicker.stop();
     spindexer.stop();

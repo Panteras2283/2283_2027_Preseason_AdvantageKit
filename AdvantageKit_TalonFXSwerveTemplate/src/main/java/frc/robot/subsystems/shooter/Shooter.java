@@ -4,9 +4,9 @@
 
 package frc.robot.subsystems.shooter;
 
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.util.ShootingTables;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
@@ -16,7 +16,7 @@ public class Shooter extends SubsystemBase {
   private final ShooterIOInputsAutoLogged inputs = new ShooterIOInputsAutoLogged();
 
   private final Alert disconnectedAlert =
-      new Alert("Disconnected shooter motor.", AlertType.kError);
+      new Alert("Disconnected shooter motor.", Level.HIGH);
 
   private double targetRPM = 0.0;
 

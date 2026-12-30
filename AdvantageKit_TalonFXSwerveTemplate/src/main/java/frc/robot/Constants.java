@@ -8,12 +8,16 @@
 package frc.robot;
 
 import com.pathplanner.lib.path.PathConstraints;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.RobotBase;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.DriverStation;
+import org.wpilib.framework.RobotBase;
 
 /**
  * This class defines the runtime mode used by AdvantageKit. The mode is always "real" when running
@@ -38,7 +42,7 @@ public final class Constants {
   public static final class AutopilotConstants {
 
     public static final PathConstraints kPathConstraints =
-        new PathConstraints(2.5, 4, Units.degreesToRadians(540), Units.degreesToRadians(720));
+        new PathConstraints(2.5, 4, UnitConversions.degreesToRadians(540), UnitConversions.degreesToRadians(720));
 
     public static final double FIELD_LENGTH_METERS = 16.540;
     public static final double FIELD_WIDTH_METERS = 8.070;
@@ -74,8 +78,8 @@ public final class Constants {
       }
 
       Pose2d bluePose = POSES[side][slot];
-      var alliance = DriverStation.getAlliance();
-      if (alliance.isPresent() && alliance.get() == Alliance.Red) {
+      var alliance = MatchState.getAlliance();
+      if (alliance.isPresent() && alliance.get() == Alliance.RED) {
         return flipPoseToRed(bluePose);
       }
       return bluePose;

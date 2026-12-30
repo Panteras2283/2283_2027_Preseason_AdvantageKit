@@ -1,8 +1,8 @@
 package frc.robot.subsystems.vision;
 
-import edu.wpi.first.apriltag.AprilTagFieldLayout;
-import edu.wpi.first.apriltag.AprilTagFields;
-import edu.wpi.first.math.geometry.Transform3d;
+import org.wpilib.fields.Field;
+import org.wpilib.fields.Fields;
+import org.wpilib.math.geometry.Transform3d;
 import java.util.List;
 import java.util.Optional;
 import org.photonvision.EstimatedRobotPose;
@@ -19,9 +19,9 @@ public class VisionIOPhotonVision implements VisionIO {
   public VisionIOPhotonVision(String cameraName, Transform3d robotToCamera) {
     camera = new PhotonCamera(cameraName);
 
-    AprilTagFieldLayout fieldLayout = null;
+    Field fieldLayout = null;
     try {
-      fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
+      fieldLayout = Field.loadField(Fields.FRC_2026_REBUILT_WELDED);
     } catch (Exception e) {
       System.out.println("Failed to load AprilTagFieldLayout: " + e.getMessage());
     }

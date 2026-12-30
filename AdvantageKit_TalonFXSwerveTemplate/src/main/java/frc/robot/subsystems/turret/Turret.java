@@ -4,11 +4,11 @@
 
 package frc.robot.subsystems.turret;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.Alert;
-import edu.wpi.first.wpilibj.Alert.AlertType;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
+import org.wpilib.command2.SubsystemBase;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
 
@@ -16,9 +16,9 @@ public class Turret extends SubsystemBase {
   private final TurretIO io;
   private final TurretIOInputsAutoLogged inputs = new TurretIOInputsAutoLogged();
 
-  private final Alert disconnectedAlert = new Alert("Disconnected turret", AlertType.kError);
+  private final Alert disconnectedAlert = new Alert("Disconnected turret", Level.HIGH);
 
-  private Rotation2d goal = Rotation2d.kZero;
+  private Rotation2d goal = Rotation2d.ZERO;
 
   public Turret(TurretIO io) {
     this.io = io;
@@ -34,7 +34,7 @@ public class Turret extends SubsystemBase {
   public void setGoal(Rotation2d angle) {
     double rotations = MathUtil.inputModulus(angle.getRotations(), -0.5, 0.5);
     rotations =
-        MathUtil.clamp(
+        Math.clamp(
             rotations,
             TurretConstants.kSoftLimitBackwardsRot,
             TurretConstants.kSoftLimitForwardRot);

@@ -1,12 +1,12 @@
 package frc.robot.subsystems.vision;
 
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.command2.SubsystemBase;
 import frc.robot.Constants;
 import frc.robot.subsystems.drive.Drive;
 import java.util.ArrayList;
@@ -49,7 +49,7 @@ public class Vision extends SubsystemBase {
   @Override
   public void periodic() {
     double headingDeg = drive.getPose().getRotation().getDegrees();
-    double omegaRps = Units.radiansToRotations(drive.getChassisSpeeds().omegaRadiansPerSecond);
+    double omegaRps = UnitConversions.radiansToRotations(drive.getChassisSpeeds().omega);
 
     List<Pose2d> allPoses = new ArrayList<>();
     List<Pose2d> acceptedPoses = new ArrayList<>();
@@ -129,6 +129,6 @@ public class Vision extends SubsystemBase {
       degStds = 5 + (2 * dist);
     }
 
-    return VecBuilder.fill(xyStds, xyStds, Units.degreesToRadians(degStds));
+    return VecBuilder.fill(xyStds, xyStds, UnitConversions.degreesToRadians(degStds));
   }
 }
