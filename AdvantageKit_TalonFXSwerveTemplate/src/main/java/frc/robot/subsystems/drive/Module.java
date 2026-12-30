@@ -10,13 +10,12 @@ package frc.robot.subsystems.drive;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.SwerveModulePosition;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
 import org.wpilib.math.util.UnitConversions;
 import org.wpilib.util.Alert;
-import org.wpilib.util.Alert.Level;
-import org.littletonrobotics.junction.Logger;
 
 public class Module {
   private final ModuleIO io;
@@ -42,14 +41,14 @@ public class Module {
     driveDisconnectedAlert =
         new Alert(
             "Disconnected drive motor on module " + Integer.toString(index) + ".",
-            Level.HIGH);
+            Alert.Level.HIGH);
     turnDisconnectedAlert =
         new Alert(
-            "Disconnected turn motor on module " + Integer.toString(index) + ".", Level.HIGH);
+            "Disconnected turn motor on module " + Integer.toString(index) + ".", Alert.Level.HIGH);
     turnEncoderDisconnectedAlert =
         new Alert(
             "Disconnected turn encoder on module " + Integer.toString(index) + ".",
-            Level.HIGH);
+            Alert.Level.HIGH);
   }
 
   public void periodic() {
@@ -71,15 +70,18 @@ public class Module {
     turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected);
   }
 
-  /** Runs the module with the specified setpoint state. Mutates the state to optimize it. */
-  public void runSetpoint(SwerveModuleVelocity state) {
+  /** Runs the module with the specified setpoint velocity. Returns the optimized velocity. */
+  public SwerveModuleVelocity runVelocity(SwerveModuleVelocity velocity) {
     // Optimize velocity setpoint
-    state.optimize(getAngle());
-    state.cosineScale(inputs.turnPosition);
+    velocity = velocity.optimize(getAngle());
+    velocity = velocity.cosineScale(inputs.turnPosition);
 
     // Apply setpoints
-    io.setDriveVelocity(state.velocity / constants.WheelRadius);
-    io.setTurnPosition(state.angle);
+    io.setDriveVelocity(velocity.velocity / constants.WheelRadius);
+    io.setTurnPosition(velocity.angle);
+
+    // Return optimized velocity
+    return velocity;
   }
 
   /** Runs the module with the specified output while controlling to zero degrees. */
@@ -114,8 +116,8 @@ public class Module {
     return new SwerveModulePosition(getPositionMeters(), getAngle());
   }
 
-  /** Returns the module state (turn angle and drive velocity). */
-  public SwerveModuleVelocity getState() {
+  /** Returns the module velocity (turn angle and drive velocity). */
+  public SwerveModuleVelocity getVelocity() {
     return new SwerveModuleVelocity(getVelocityMetersPerSec(), getAngle());
   }
 
