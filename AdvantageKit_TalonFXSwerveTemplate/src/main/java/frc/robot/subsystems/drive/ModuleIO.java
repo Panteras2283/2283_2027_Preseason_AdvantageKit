@@ -7,11 +7,9 @@
 
 package frc.robot.subsystems.drive;
 
+import edu.wpi.first.math.geometry.Rotation2d;
 import org.littletonrobotics.junction.AutoLog;
-import org.littletonrobotics.junction.GenerateBlank;
-import org.wpilib.math.geometry.Rotation2d;
 
-@GenerateBlank
 public interface ModuleIO {
   @AutoLog
   public static class ModuleIOInputs {
@@ -23,8 +21,8 @@ public interface ModuleIO {
 
     public boolean turnConnected = false;
     public boolean turnEncoderConnected = false;
-    public Rotation2d turnAbsolutePosition = Rotation2d.ZERO;
-    public Rotation2d turnPosition = Rotation2d.ZERO;
+    public Rotation2d turnAbsolutePosition = Rotation2d.kZero;
+    public Rotation2d turnPosition = Rotation2d.kZero;
     public double turnVelocityRadPerSec = 0.0;
     public double turnAppliedVolts = 0.0;
     public double turnCurrentAmps = 0.0;
@@ -35,17 +33,17 @@ public interface ModuleIO {
   }
 
   /** Updates the set of loggable inputs. */
-  public void updateInputs(ModuleIOInputs inputs);
+  public default void updateInputs(ModuleIOInputs inputs) {}
 
   /** Run the drive motor at the specified open loop value. */
-  public void setDriveOpenLoop(double output);
+  public default void setDriveOpenLoop(double output) {}
 
   /** Run the turn motor at the specified open loop value. */
-  public void setTurnOpenLoop(double output);
+  public default void setTurnOpenLoop(double output) {}
 
   /** Run the drive motor at the specified velocity. */
-  public void setDriveVelocity(double velocityRadPerSec);
+  public default void setDriveVelocity(double velocityRadPerSec) {}
 
   /** Run the turn motor to the specified rotation. */
-  public void setTurnPosition(Rotation2d rotation);
+  public default void setTurnPosition(Rotation2d rotation) {}
 }

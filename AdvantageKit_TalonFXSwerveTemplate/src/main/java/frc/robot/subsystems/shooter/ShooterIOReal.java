@@ -12,14 +12,11 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import frc.robot.CanBuses;
 
 /** Add your docs here. */
 public class ShooterIOReal implements ShooterIO {
-  private final TalonFX flywheelLeft =
-      new TalonFX(ShooterConstants.FlywheelLeftID, CanBuses.kMechanisms);
-  private final TalonFX flywheelRight =
-      new TalonFX(ShooterConstants.FlywheelRightID, CanBuses.kMechanisms);
+  private final TalonFX flywheelLeft = new TalonFX(ShooterConstants.FlywheelLeftID);
+  private final TalonFX flywheelRight = new TalonFX(ShooterConstants.FlywheelRightID);
 
   private final VelocityVoltage velocityRequest = new VelocityVoltage(0);
   private final VoltageOut voltageRequest = new VoltageOut(0);
@@ -33,7 +30,7 @@ public class ShooterIOReal implements ShooterIO {
     flywheelRightConfig.Slot0.kV = ShooterConstants.kV;
     flywheelRightConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
     flywheelRight.getConfigurator().apply(flywheelRightConfig);
-    flywheelRight.configNeutralMode(NeutralModeValue.Coast);
+    flywheelRight.setNeutralMode(NeutralModeValue.Coast);
 
     var flywheelLeftConfig = new TalonFXConfiguration();
     flywheelLeftConfig.CurrentLimits.StatorCurrentLimit = ShooterConstants.kStatorCurrentLimit;
@@ -42,15 +39,14 @@ public class ShooterIOReal implements ShooterIO {
     flywheelLeftConfig.Slot0.kI = ShooterConstants.kI;
     flywheelLeftConfig.Slot0.kV = ShooterConstants.kV;
     flywheelLeft.getConfigurator().apply(flywheelLeftConfig);
-    flywheelLeft.configNeutralMode(NeutralModeValue.Coast);
+    flywheelLeft.setNeutralMode(NeutralModeValue.Coast);
     flywheelLeft.setControl(
         new Follower(ShooterConstants.FlywheelRightID, MotorAlignmentValue.Opposed));
   }
 
   @Override
   public void updateInputs(ShooterIOInputs inputs) {
-    inputs.flywheelLeftConnected = flywheelLeft.isConnected();
-    inputs.flywheelRightConnected = flywheelRight.isConnected();
+    inputs.shooterConnected = flywheelRight.isConnected();
     inputs.FlywheelLeftRPM = flywheelLeft.getVelocity().getValueAsDouble() * 60;
     inputs.FlywheelRightRPM = flywheelRight.getVelocity().getValueAsDouble() * 60;
     inputs.appliedVolts = flywheelRight.getMotorVoltage().getValueAsDouble();

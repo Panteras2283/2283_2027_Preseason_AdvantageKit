@@ -7,15 +7,31 @@
 
 package frc.robot;
 
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.commands.FollowPathCommand;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Rotation3d;
+import edu.wpi.first.math.geometry.Transform3d;
+import edu.wpi.first.math.geometry.Translation3d;
+import edu.wpi.first.wpilibj.GenericHID;
+import edu.wpi.first.wpilibj.XboxController;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
 import frc.robot.commands.DriveCommands;
+import frc.robot.commands.DriveToPoseCommands;
 import frc.robot.commands.IntakeCommands;
 import frc.robot.commands.ShooterCommands;
 import frc.robot.generated.TunerConstants;
 import frc.robot.subsystems.Intake.*;
 import frc.robot.subsystems.drive.Drive;
-import frc.robot.subsystems.drive.GyroIOBlank;
+import frc.robot.subsystems.drive.GyroIO;
 import frc.robot.subsystems.drive.GyroIOPigeon2;
-import frc.robot.subsystems.drive.ModuleIOBlank;
+import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
 import frc.robot.subsystems.kicker.*;
@@ -24,21 +40,7 @@ import frc.robot.subsystems.spindexer.*;
 import frc.robot.subsystems.superstructure.superstructure;
 import frc.robot.subsystems.turret.*;
 import frc.robot.subsystems.vision.*;
-import frc.robot.util.OpModeChooser;
-import java.util.Optional;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
-import org.wpilib.command2.button.CommandGamepad;
-import org.wpilib.command2.button.Trigger;
-import org.wpilib.command2.sysid.SysIdRoutine;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.hardware.hal.RobotMode;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Rotation3d;
-import org.wpilib.math.geometry.Transform3d;
-import org.wpilib.math.geometry.Translation3d;
+import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 
 /**
  * This class is where the bulk of the robot should be declared. Since Command-based is a
@@ -51,16 +53,14 @@ public class RobotContainer {
   private static final double FEEDING_MAX_SPEED_MPS = 3.5;
   private static final double SHOOTING_MAX_SPEED_MPS = 1.0;
 
-  private static final String TESTS_GROUP = "Tests: these move the robot";
-
   private static final String LIMELIGHT_NAME = "limelight-three";
   private static final String PHOTON_CAMERA_NAME = "arducam_left";
   private static final Transform3d ROBOT_TO_PHOTON_CAMERA =
       new Transform3d(new Translation3d(-0.34, 0.35025, 0.52), new Rotation3d(0, 0, Math.PI));
 
   // Controller
-  private final CommandGamepad joystick = new CommandGamepad(0);
-  private final CommandGamepad operator = new CommandGamepad(1);
+  private final CommandXboxController joystick = new CommandXboxController(0);
+  private final CommandXboxController operator = new CommandXboxController(1);
 
   // Subsystems
   private final Drive drive;
@@ -72,8 +72,8 @@ public class RobotContainer {
   private final superstructure superstructure;
   private final Turret turret;
 
-  // Autonomous routines, published as OpModes that the Driver Station lists
-  private final OpModeChooser<Command> autoChooser = new OpModeChooser<>(RobotMode.AUTONOMOUS);
+  // Dashboard inputs
+  private final LoggedDashboardChooser<Command> autoChooser;
 
   /** The container for the robot. Contains subsystems, OI devices, and commands. */
   public RobotContainer() {
@@ -94,36 +94,53 @@ public class RobotContainer {
         shooter = new Shooter(new ShooterIOReal());
         kicker = new Kicker(new KickerIOReal());
         spindexer = new Spindexer(new SpindexerIOReal());
+        // The ModuleIOTalonFXS implementation provides an example implementation for
+        // TalonFXS controller connected to a CANdi with a PWM encoder. The
+        // implementations
+        // of ModuleIOTalonFX, ModuleIOTalonFXS, and ModuleIOSpark (from the Spark
+        // swerve
+        // template) can be freely intermixed to support alternative hardware
+        // arrangements.
+        // Please see the AdvantageKit template documentation for more information:
+        // https://docs.advantagekit.org/getting-started/template-projects/talonfx-swerve-template#custom-module-implementations
+        //
+        // drive =
+        // new Drive(
+        // new GyroIOPigeon2(),
+        // new ModuleIOTalonFXS(TunerConstants.FrontLeft),
+        // new ModuleIOTalonFXS(TunerConstants.FrontRight),
+        // new ModuleIOTalonFXS(TunerConstants.BackLeft),
+        // new ModuleIOTalonFXS(TunerConstants.BackRight));
       }
       case SIM -> {
         // Sim robot, instantiate physics sim IO implementations
         drive =
             new Drive(
-                new GyroIOBlank(),
+                new GyroIO() {},
                 new ModuleIOSim(TunerConstants.FrontLeft),
                 new ModuleIOSim(TunerConstants.FrontRight),
                 new ModuleIOSim(TunerConstants.BackLeft),
                 new ModuleIOSim(TunerConstants.BackRight));
-        intake = new Intake(new IntakeIOSim());
-        turret = new Turret(new TurretIOSim());
-        shooter = new Shooter(new ShooterIOSim());
-        kicker = new Kicker(new KickerIOSim());
-        spindexer = new Spindexer(new SpindexerIOSim());
+        intake = new Intake(new IntakeIOReal());
+        turret = new Turret(new TurretIOReal());
+        shooter = new Shooter(new ShooterIOReal());
+        kicker = new Kicker(new KickerIOReal());
+        spindexer = new Spindexer(new SpindexerIOReal());
       }
       default -> {
         // Replayed robot, disable IO implementations
         drive =
             new Drive(
-                new GyroIOBlank(),
-                new ModuleIOBlank(),
-                new ModuleIOBlank(),
-                new ModuleIOBlank(),
-                new ModuleIOBlank());
-        intake = new Intake(new IntakeIOBlank());
-        turret = new Turret(new TurretIOBlank());
-        shooter = new Shooter(new ShooterIOBlank());
-        kicker = new Kicker(new KickerIOBlank());
-        spindexer = new Spindexer(new SpindexerIOBlank());
+                new GyroIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {},
+                new ModuleIO() {});
+        intake = new Intake(new IntakeIOReal());
+        turret = new Turret(new TurretIOReal());
+        shooter = new Shooter(new ShooterIOReal());
+        kicker = new Kicker(new KickerIOReal());
+        spindexer = new Spindexer(new SpindexerIOReal());
       }
     }
 
@@ -134,45 +151,42 @@ public class RobotContainer {
               new VisionIOLimelight(LIMELIGHT_NAME),
               new VisionIOPhotonVision(PHOTON_CAMERA_NAME, ROBOT_TO_PHOTON_CAMERA));
     } else {
-      vision = new Vision(drive, new VisionIOBlank(), new VisionIOBlank());
+      vision = new Vision(drive, new VisionIOSim(), new VisionIOSim());
     }
 
     superstructure =
         new superstructure(
             turret, shooter, kicker, spindexer, drive::getPose, drive::getChassisSpeeds, operator);
 
-    // No auto routines yet: PathPlanner has no release for WPILib 2027.1, so the default does
-    // nothing. See README, "What is blocked".
-    autoChooser.addDefault("None", Commands.none());
+    // Named Commands for Autonomous period
+    NamedCommands.registerCommand("Feed", Commands.run(intake::down, intake));
+    NamedCommands.registerCommand("toggleShoot", Commands.runOnce(superstructure::toggleShooting));
+    NamedCommands.registerCommand("shake feeder", IntakeCommands.shakeFeeder(intake));
+    NamedCommands.registerCommand("Feedn't", Commands.runOnce(intake::stop, intake));
+    NamedCommands.registerCommand("toggleIdle", Commands.runOnce(superstructure::toggleIdle));
+    // Set up auto routines
+    autoChooser = new LoggedDashboardChooser<>("Auto Choices", AutoBuilder.buildAutoChooser());
 
-    // Characterization routines. They move the robot, so they get their own group in the list.
-    autoChooser.add(
-        "Drive Wheel Radius Characterization",
-        TESTS_GROUP,
-        DriveCommands.wheelRadiusCharacterization(drive));
-    autoChooser.add(
-        "Drive Simple FF Characterization",
-        TESTS_GROUP,
-        DriveCommands.feedforwardCharacterization(drive));
-    autoChooser.add(
+    // Set up SysId routines
+    autoChooser.addOption(
+        "Drive Wheel Radius Characterization", DriveCommands.wheelRadiusCharacterization(drive));
+    autoChooser.addOption(
+        "Drive Simple FF Characterization", DriveCommands.feedforwardCharacterization(drive));
+    autoChooser.addOption(
         "Drive SysId (Quasistatic Forward)",
-        TESTS_GROUP,
-        drive.sysIdQuasistatic(SysIdRoutine.Direction.FORWARD));
-    autoChooser.add(
+        drive.sysIdQuasistatic(SysIdRoutine.Direction.kForward));
+    autoChooser.addOption(
         "Drive SysId (Quasistatic Reverse)",
-        TESTS_GROUP,
-        drive.sysIdQuasistatic(SysIdRoutine.Direction.REVERSE));
-    autoChooser.add(
-        "Drive SysId (Dynamic Forward)",
-        TESTS_GROUP,
-        drive.sysIdDynamic(SysIdRoutine.Direction.FORWARD));
-    autoChooser.add(
-        "Drive SysId (Dynamic Reverse)",
-        TESTS_GROUP,
-        drive.sysIdDynamic(SysIdRoutine.Direction.REVERSE));
+        drive.sysIdQuasistatic(SysIdRoutine.Direction.kReverse));
+    autoChooser.addOption(
+        "Drive SysId (Dynamic Forward)", drive.sysIdDynamic(SysIdRoutine.Direction.kForward));
+    autoChooser.addOption(
+        "Drive SysId (Dynamic Reverse)", drive.sysIdDynamic(SysIdRoutine.Direction.kReverse));
 
     // Configure the button bindings
     configureBindings();
+
+    CommandScheduler.getInstance().schedule(FollowPathCommand.warmupCommand());
   }
 
   private double getDynamicMaxSpeed() {
@@ -186,27 +200,12 @@ public class RobotContainer {
   }
 
   /**
-   * Heading that points straight away from our driver station. In the 2027 field frame +X goes
-   * from red to blue, so it is 180° for blue and 0° for red. With no alliance yet it assumes red,
-   * the same as {@link DriveCommands#joystickDrive}.
-   */
-  private static Rotation2d awayFromDriver() {
-    boolean isBlue = MatchState.getAlliance().equals(Optional.of(Alliance.BLUE));
-    return isBlue ? Rotation2d.PI : Rotation2d.ZERO;
-  }
-
-  /**
-   * Button -> command mappings. {@link CommandGamepad} names the buttons by position; on an Xbox
-   * controller faceDown = A, faceRight = B, faceLeft = X and faceUp = Y.
+   * Use this method to define your button->command mappings. Buttons can be created by
+   * instantiating a {@link GenericHID} or one of its subclasses ({@link
+   * edu.wpi.first.wpilibj.Joystick} or {@link XboxController}), and then passing it to a {@link
+   * edu.wpi.first.wpilibj2.command.button.JoystickButton}.
    */
   private void configureBindings() {
-    // WPILib 2027 applies a 10% deadband of its own. DriveCommands and the superstructure already
-    // have theirs, so turn it off to keep the sticks feeling the same.
-    joystick.getGamepad().setLeftXDeadband(0.0);
-    joystick.getGamepad().setLeftYDeadband(0.0);
-    joystick.getGamepad().setRightXDeadband(0.0);
-    operator.getGamepad().setLeftXDeadband(0.0);
-
     // Default command, normal field-relative drive
     drive.setDefaultCommand(
         DriveCommands.joystickDrive(
@@ -220,49 +219,57 @@ public class RobotContainer {
 
     intake.setDefaultCommand(IntakeCommands.defaultCommand(intake));
 
-    // Hold the wheels in an X while A is held
-    joystick.faceDown().whileTrue(Commands.run(drive::stopWithX, drive));
+    // Lock to 0° when A button is held
+    joystick.a().whileTrue(Commands.run(drive::stopWithX, drive));
 
-    // Start: the robot is facing away from us, make that "forward"
+    // Switch to X pattern when X button is pressed
+
+    // Reset gyro to 0° when B button is pressed
     joystick
         .start()
         .onTrue(
             Commands.runOnce(
                     () ->
                         drive.setPose(
-                            new Pose2d(drive.getPose().getTranslation(), awayFromDriver())))
+                            new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)))
                 .ignoringDisable(true));
+
+    joystick
+        .rightBumper()
+        .whileTrue(
+            DriveToPoseCommands.preciseDriveToPose(
+                drive,
+                Constants.AutopilotConstants.kPathConstraints,
+                () -> 0,
+                () -> 2,
+                joystick,
+                operator));
+
+    joystick
+        .pov(0)
+        .whileTrue(
+            DriveToPoseCommands.fastDriveToPose(
+                drive, Constants.AutopilotConstants.kPathConstraints, () -> 1, () -> 1));
 
     operator.leftBumper().onTrue(Commands.runOnce(superstructure::toggleIdle));
     operator.rightBumper().onTrue(Commands.runOnce(superstructure::toggleShooting));
 
-    // In 2027 each direction is its own button, so a diagonal presses two. Ignore diagonals, as
-    // pov() did: otherwise brushing left while feeding would raise the intake.
-    Trigger vertical = operator.dpadUp().or(operator.dpadDown());
-    Trigger horizontal = operator.dpadLeft().or(operator.dpadRight());
-    Trigger down = operator.dpadDown().and(horizontal.negate());
-    Trigger up = operator.dpadUp().and(horizontal.negate());
-    Trigger left = operator.dpadLeft().and(vertical.negate());
+    operator.pov(180).whileTrue(Commands.run(intake::down, intake));
+    operator.pov(180).onFalse(Commands.runOnce(intake::stop, intake));
+    operator.pov(0).whileTrue(Commands.run(intake::outtake, intake));
+    operator.pov(0).onFalse(Commands.runOnce(intake::stop, intake));
+    operator.pov(270).onTrue(Commands.run(intake::up, intake));
 
-    down.whileTrue(Commands.run(intake::down, intake));
-    down.onFalse(Commands.runOnce(intake::stop, intake));
-    up.whileTrue(Commands.run(intake::outtake, intake));
-    up.onFalse(Commands.runOnce(intake::stop, intake));
-    left.onTrue(Commands.run(intake::up, intake));
+    operator.a().whileTrue(IntakeCommands.shakeFeeder(intake).repeatedly());
+    operator.a().onFalse(IntakeCommands.defaultCommand(intake));
 
-    operator.faceDown().whileTrue(IntakeCommands.shakeFeeder(intake).repeatedly());
-    operator.faceDown().onFalse(IntakeCommands.defaultCommand(intake));
-
-    operator.faceLeft().onTrue(Commands.runOnce(() -> superstructure.toggleUnjam(true)));
-    operator.faceLeft().onFalse(Commands.runOnce(() -> superstructure.toggleUnjam(false)));
+    operator.x().onTrue(Commands.runOnce(() -> superstructure.toggleUnjam(true)));
+    operator.x().onFalse(Commands.runOnce(() -> superstructure.toggleUnjam(false)));
 
     operator
-        .faceUp()
+        .y()
         .whileTrue(ShooterCommands.shootOverride(shooter, spindexer, superstructure, kicker));
-    operator
-        .start()
-        .whileTrue(
-            IntakeCommands.robotUnjam(intake, spindexer, kicker, shooter, superstructure));
+    operator.start().whileTrue(IntakeCommands.robotUnjam(intake, spindexer, superstructure));
   }
 
   /**

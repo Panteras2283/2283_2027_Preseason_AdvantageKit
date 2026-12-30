@@ -4,106 +4,73 @@
 
 package frc.robot.subsystems.Intake;
 
-import org.wpilib.math.controller.PIDController;
-import org.wpilib.math.controller.ProfiledPIDController;
-import org.wpilib.math.controller.SimpleMotorFeedforward;
-import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.Models;
-import org.wpilib.math.trajectory.TrapezoidProfile;
-import org.wpilib.math.util.UnitConversions;
-import org.wpilib.simulation.DCMotorSim;
-import org.wpilib.simulation.FlywheelSim;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.ProfiledPIDController;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.math.trajectory.TrapezoidProfile;
+import edu.wpi.first.wpilibj.simulation.FlywheelSim;
+import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
 
-/**
- * Intake simulation. As in IntakeIOReal, everything is in motor rotations (and rotations per
- * second), and each pivot side is independent because their goals have opposite signs. Gravity and
- * hard stops are not modeled.
- */
+/** Add your docs here. */
 public class IntakeIOSim implements IntakeIO {
-  // ESTIMATED values, for simulation only: they do not come from CAD or measurements.
-  private static final double PIVOT_INERTIA_KG_M2 = 0.0005; // per side, reflected to the motor
-  private static final double FEEDER_INERTIA_KG_M2 = 0.002; // reflected to the motor
-  // The real kP (20) oscillates in this 50 Hz loop; on the robot it runs inside the TalonFX.
-  private static final double PIVOT_KP = 5.0; // volts per rotation
+  private final SingleJointedArmSim pivotSim =
+      new SingleJointedArmSim(
+          DCMotor.getFalcon500(2),
+          0.0,
+          SingleJointedArmSim.estimateMOI(0, 0),
+          0,
+          Math.toRadians(0),
+          Math.toRadians(0),
+          true,
+          Math.toRadians(0));
 
-  private static final DCMotor PIVOT_GEARBOX = DCMotor.getFalcon500(1);
-  private static final DCMotor FEEDER_GEARBOX = DCMotor.getFalcon500(2);
-
-  private final DCMotorSim leftPivotSim = createPivotSim();
-  private final DCMotorSim rightPivotSim = createPivotSim();
   private final FlywheelSim feederSim =
       new FlywheelSim(
-          Models.angularVelocityFromPhysicalConstants(FEEDER_GEARBOX, FEEDER_INERTIA_KG_M2, 1.0),
-          FEEDER_GEARBOX);
+          LinearSystemId.createFlywheelSystem(DCMotor.getFalcon500(2), 0, 0),
+          DCMotor.getFalcon500(2),
+          0);
 
-  private final ProfiledPIDController leftPivotController = createPivotController();
-  private final ProfiledPIDController rightPivotController = createPivotController();
-  private final SimpleMotorFeedforward pivotFF =
-      new SimpleMotorFeedforward(0, IntakeConstants.kPivotV);
+  private final ProfiledPIDController leftPivotController =
+      new ProfiledPIDController(5.0, 0, 0, new TrapezoidProfile.Constraints(180, 230));
 
-  private final PIDController feederController = new PIDController(IntakeConstants.kFeederP, 0, 0);
-  private final SimpleMotorFeedforward feederFF =
-      new SimpleMotorFeedforward(0, IntakeConstants.kFeederV);
+  private final ProfiledPIDController rightPivotController =
+      new ProfiledPIDController(5.0, 0, 0, new TrapezoidProfile.Constraints(180, 230));
 
-  private double feederTargetRps = 0.0;
-  private boolean useDutyCycle = true;
+  private final PIDController feederController = new PIDController(0.1, 0, 0);
+
+  private double leftTargetRots = 0.0;
+  private double rightTargetRots = 0.0;
+  private double feederTargetVelocity = 0.0;
+  private boolean useDutyCycle = false;
   private double dutyCyclePercent = 0.0;
-
-  private static DCMotorSim createPivotSim() {
-    return new DCMotorSim(
-        Models.angularPositionFromPhysicalConstants(PIVOT_GEARBOX, PIVOT_INERTIA_KG_M2, 1.0),
-        PIVOT_GEARBOX);
-  }
-
-  private static ProfiledPIDController createPivotController() {
-    return new ProfiledPIDController(
-        PIVOT_KP,
-        0,
-        0,
-        new TrapezoidProfile.Constraints(
-            IntakeConstants.kPivotCruiseVelocityRotPerSec,
-            IntakeConstants.kPivotMaxAccelRotPerSec2));
-  }
-
-  private void updatePivot(DCMotorSim sim, ProfiledPIDController controller) {
-    // calculate() advances the profile, so it must run before reading the setpoint
-    double feedbackVolts =
-        controller.calculate(UnitConversions.radiansToRotations(sim.getAngularPosition()));
-    double volts = pivotFF.calculate(controller.getSetpoint().velocity) + feedbackVolts;
-    sim.setInputVoltage(Math.clamp(volts, -12.0, 12.0));
-    sim.update(0.02);
-  }
 
   @Override
   public void updateInputs(IntakeIOInputs inputs) {
-    updatePivot(leftPivotSim, leftPivotController);
-    updatePivot(rightPivotSim, rightPivotController);
+    double leftPivotVolts = leftPivotController.calculate(pivotSim.getAngleRads(), leftTargetRots);
+    double rightPivotVolts =
+        rightPivotController.calculate(pivotSim.getAngleRads(), rightTargetRots);
 
     double feederVolts =
         useDutyCycle
-            ? dutyCyclePercent * 12.0
-            : feederFF.calculate(feederTargetRps)
-                + feederController.calculate(
-                    UnitConversions.radiansToRotations(feederSim.getAngularVelocity()),
-                    feederTargetRps);
-    feederVolts = Math.clamp(feederVolts, -12.0, 12.0);
+            ? (dutyCyclePercent * 12.0)
+            : feederController.calculate(feederSim.getAngularVelocityRPM(), feederTargetVelocity);
+
+    pivotSim.setInputVoltage((leftPivotVolts + rightPivotVolts) / 2.0);
     feederSim.setInputVoltage(feederVolts);
+
+    pivotSim.update(0.02);
     feederSim.update(0.02);
 
-    inputs.leftPivotConnected = true;
-    inputs.rightPivotConnected = true;
-    inputs.leftPivotPositionRots =
-        UnitConversions.radiansToRotations(leftPivotSim.getAngularPosition());
-    inputs.rightPivotPositionRots =
-        UnitConversions.radiansToRotations(rightPivotSim.getAngularPosition());
+    inputs.pivotConnected = true;
+    inputs.leftPivotPositionRots = pivotSim.getAngleRads();
+    inputs.rightPivotPositionRots = pivotSim.getAngleRads();
+    inputs.feederRightVelocityRps = feederSim.getAngularVelocityRPM() / 60.0;
+    inputs.feederLeftVelocityRps = feederSim.getAngularVelocityRPM() / 60.0;
 
-    inputs.leftFeederConnected = true;
-    inputs.rightFeederConnected = true;
-    inputs.feederRightVelocityRps =
-        UnitConversions.radiansToRotations(feederSim.getAngularVelocity());
-    inputs.feederLeftVelocityRps = inputs.feederRightVelocityRps;
+    inputs.feederConnected = true;
     inputs.feederAppliedVolts = feederVolts;
-    inputs.feederCurrentAmps = Math.abs(feederSim.getMotorCurrent());
+    inputs.feederCurrentAmps = Math.abs(feederSim.getCurrentDrawAmps());
   }
 
   @Override
@@ -115,7 +82,7 @@ public class IntakeIOSim implements IntakeIO {
   @Override
   public void setFeederVelocity(double velocity) {
     useDutyCycle = false;
-    feederTargetRps = velocity;
+    feederTargetVelocity = velocity;
   }
 
   @Override

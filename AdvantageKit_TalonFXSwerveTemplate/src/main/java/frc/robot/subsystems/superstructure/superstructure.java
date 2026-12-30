@@ -4,6 +4,17 @@
 
 package frc.robot.subsystems.superstructure;
 
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
+import edu.wpi.first.wpilibj.Timer;
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.subsystems.kicker.Kicker;
 import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.spindexer.Spindexer;
@@ -14,17 +25,6 @@ import frc.robot.util.ShootingTables;
 import java.util.function.Supplier;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.command2.button.CommandGamepad;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.system.Timer;
 
 public class superstructure extends SubsystemBase {
   public enum State {
@@ -36,36 +36,31 @@ public class superstructure extends SubsystemBase {
 
   private static final Translation2d TURRET_OFFSET = new Translation2d(-0.15, 0.185);
 
-  // WPILib 2027 field frame: origin at field center, +X toward the blue wall, +Y to the left when
-  // looking along +X. These are the 2026 REBUILT targets moved to that frame:
-  // x = 16.54 / 2 - x2026, y = 8.07 / 2 - y2026. Replace them when the 2027 field is published.
-  private static final Translation2d BLUE_TARGET = new Translation2d(3.716, -0.033);
-  private static final Translation2d RED_TARGET = new Translation2d(-3.63, 0.035);
-  private static final Translation2d BLUE_NSR_TARGET = new Translation2d(5.49, 1.965);
-  private static final Translation2d BLUE_NSL_TARGET = new Translation2d(5.49, -2.215);
-  private static final Translation2d RED_NSR_TARGET = new Translation2d(-5.57, -2.275);
-  private static final Translation2d RED_NSL_TARGET = new Translation2d(-5.57, 1.965);
-  private static final double MIDDLE_Y = 0.035;
+  private static final Translation2d BLUE_TARGET = new Translation2d(4.554, 4.068);
+  private static final Translation2d RED_TARGET = new Translation2d(11.9, 4);
+  private static final Translation2d BLUE_NSR_TARGET = new Translation2d(2.78, 2.07);
+  private static final Translation2d BLUE_NSL_TARGET = new Translation2d(2.78, 6.25);
+  private static final Translation2d RED_NSR_TARGET = new Translation2d(13.84, 6.31);
+  private static final Translation2d RED_NSL_TARGET = new Translation2d(13.84, 2.07);
+  private static final double MIDDLE_Y = 4.00;
 
   private static final double kTurretLockToleranceDeg = 2.0;
   private static final double kAutoUnjamSeconds = 0.3;
   private static final double kShootPower = 0.85;
-  // The stick maps to +-10 deg, so this is 5% of its travel.
-  private static final double kOperatorDeadbandDeg = 0.5;
 
   private final Turret turret;
   private final Shooter shooter;
   private final Kicker kicker;
   private final Spindexer spindexer;
   private final Supplier<Pose2d> poseSupplier;
-  private final Supplier<ChassisVelocities> speedSupplier;
-  private final CommandGamepad operator;
+  private final Supplier<ChassisSpeeds> speedSupplier;
+  private final CommandXboxController operator;
 
   private final Timer unjamTimer = new Timer();
 
   private Translation2d currentTarget = BLUE_TARGET;
   private AimingSolution solution =
-      new AimingSolution(Rotation2d.ZERO, 0, new Pose2d(BLUE_TARGET, Rotation2d.ZERO));
+      new AimingSolution(Rotation2d.kZero, 0, new Pose2d(BLUE_TARGET, Rotation2d.kZero));
 
   private boolean wantsIdle = false;
   private boolean wantsShoot = false;
@@ -75,7 +70,6 @@ public class superstructure extends SubsystemBase {
   private boolean hasSpunUp = false;
   private boolean turretLockedOn = false;
   private State state = State.OFF;
-
   /** Creates a new superstructure. */
   public superstructure(
       Turret turret,
@@ -83,8 +77,8 @@ public class superstructure extends SubsystemBase {
       Kicker kicker,
       Spindexer spindexer,
       Supplier<Pose2d> poseSupplier,
-      Supplier<ChassisVelocities> speedSupplier,
-      CommandGamepad operator) {
+      Supplier<ChassisSpeeds> speedSupplier,
+      CommandXboxController operator) {
     this.turret = turret;
     this.shooter = shooter;
     this.kicker = kicker;
@@ -139,9 +133,7 @@ public class superstructure extends SubsystemBase {
   }
 
   public Command stateMachineCommand() {
-    // Coming back from another command, the flywheel speed is unknown: ask for spin-up again.
-    return Commands.startRun(
-        () -> hasSpunUp = false,
+    return Commands.run(
         () -> runStateMachine(-operator.getLeftX() * 10.0),
         this,
         turret,
@@ -152,20 +144,20 @@ public class superstructure extends SubsystemBase {
 
   private void updateTarget() {
     Pose2d robotPose = poseSupplier.get();
-    var alliance = MatchState.getAlliance();
+    var alliance = DriverStation.getAlliance();
 
-    if (alliance.isPresent() && alliance.get() == Alliance.BLUE) {
-      if (robotPose.getX() <= BLUE_TARGET.getX() && robotPose.getY() <= MIDDLE_Y) {
+    if (alliance.isPresent() && alliance.get() == Alliance.Blue) {
+      if (robotPose.getX() >= BLUE_TARGET.getX() && robotPose.getY() >= MIDDLE_Y) {
         currentTarget = BLUE_NSL_TARGET;
-      } else if (robotPose.getX() <= BLUE_TARGET.getX()) {
+      } else if (robotPose.getX() >= BLUE_TARGET.getX()) {
         currentTarget = BLUE_NSR_TARGET;
       } else {
         currentTarget = BLUE_TARGET;
       }
     } else {
-      if (robotPose.getX() >= RED_TARGET.getX() && robotPose.getY() <= MIDDLE_Y) {
+      if (robotPose.getX() <= RED_TARGET.getX() && robotPose.getY() >= MIDDLE_Y) {
         currentTarget = RED_NSR_TARGET;
-      } else if (robotPose.getX() >= RED_TARGET.getX()) {
+      } else if (robotPose.getX() <= RED_TARGET.getX()) {
         currentTarget = RED_NSL_TARGET;
       } else {
         currentTarget = RED_TARGET;
@@ -175,7 +167,7 @@ public class superstructure extends SubsystemBase {
 
   private AimingSolution calculateAiming() {
     Pose2d robotPose = poseSupplier.get();
-    ChassisVelocities robotSpeeds = speedSupplier.get();
+    ChassisSpeeds robotSpeeds = speedSupplier.get();
     double rawDistance = robotPose.getTranslation().getDistance(currentTarget);
     double estimatedExitVel = ShootingTables.ExitVelocityMap.get(rawDistance);
     return ShootingPhysics.calculateAimingSolution(
@@ -212,7 +204,7 @@ public class superstructure extends SubsystemBase {
   private void handleOff() {
     shooting = false;
     hasSpunUp = false;
-    turret.setGoal(Rotation2d.ZERO);
+    turret.setGoal(Rotation2d.kZero);
     shooter.stop();
     kicker.stop();
     spindexer.stop();
@@ -231,7 +223,7 @@ public class superstructure extends SubsystemBase {
     shooting = true;
 
     Rotation2d targetAngle = solution.turretAngle();
-    if (Math.abs(operatorOffsetDeg) > kOperatorDeadbandDeg) {
+    if (Math.abs(operatorOffsetDeg) > 0.05) {
       targetAngle = targetAngle.plus(Rotation2d.fromDegrees(operatorOffsetDeg));
     }
     turret.setGoal(targetAngle);

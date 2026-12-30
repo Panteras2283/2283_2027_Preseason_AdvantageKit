@@ -7,19 +7,12 @@ package frc.robot.subsystems.kicker;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.revrobotics.spark.SparkLowLevel.MotorType;
 import com.revrobotics.spark.SparkMax;
-import frc.robot.CanBuses;
 import frc.robot.subsystems.kicker.KickerIO.KickerIOInputs;
-import org.wpilib.math.filter.Debouncer;
 
 /** Add your docs here. */
 public class KickerIOReal implements KickerIO {
-  private final TalonFX kickerMotor =
-      new TalonFX(KickerConstants.KickermotorID, CanBuses.kMechanisms);
-  private final SparkMax rollerMotor =
-      new SparkMax(CanBuses.kSparksPort, KickerConstants.RollerID, MotorType.kBrushless);
-
-  private final Debouncer rollerConnectedDebounce =
-      new Debouncer(0.5, Debouncer.DebounceType.FALLING);
+  private final TalonFX kickerMotor = new TalonFX(KickerConstants.KickermotorID);
+  private final SparkMax rollerMotor = new SparkMax(KickerConstants.RollerID, MotorType.kBrushless);
 
   @Override
   public void updateInputs(KickerIOInputs inputs) {
@@ -27,17 +20,13 @@ public class KickerIOReal implements KickerIO {
     inputs.kickerAppliedPercent = kickerMotor.getDutyCycle().getValueAsDouble();
     inputs.kickerCurrentAmps = kickerMotor.getStatorCurrent().getValueAsDouble();
 
-    var rollerOutput = rollerMotor.getAppliedOutput();
-    var rollerCurrent = rollerMotor.getOutputCurrent();
-    inputs.rollerConnected =
-        rollerConnectedDebounce.calculate(rollerOutput.isValid() && rollerCurrent.isValid());
-    inputs.rollerAppliedPercent = rollerOutput.get();
-    inputs.rollerCurrentAmps = rollerCurrent.get();
+    inputs.rollerAppliedPercent = rollerMotor.getAppliedOutput();
+    inputs.rollerCurrentAmps = rollerMotor.getOutputCurrent();
   }
 
   @Override
   public void setDutyCycle(double kickerPercent, double rollerPercent) {
-    kickerMotor.setThrottle(-kickerPercent);
-    rollerMotor.setThrottle(rollerPercent);
+    kickerMotor.set(-kickerPercent);
+    rollerMotor.set(rollerPercent);
   }
 }

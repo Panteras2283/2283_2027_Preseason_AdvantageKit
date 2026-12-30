@@ -5,10 +5,8 @@
 package frc.robot.subsystems.turret;
 
 import org.littletonrobotics.junction.AutoLog;
-import org.littletonrobotics.junction.GenerateBlank;
 
 /** Add your docs here. */
-@GenerateBlank
 public interface TurretIO {
   @AutoLog
   public static class TurretIOInputs {

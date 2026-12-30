@@ -4,11 +4,11 @@
 
 package frc.robot.util;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.geometry.Transform2d;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.geometry.Transform2d;
+import edu.wpi.first.math.geometry.Translation2d;
+import edu.wpi.first.math.kinematics.ChassisSpeeds;
 
 /**
  * A static utility class to handle all aiming mathematics for moving turrets. Handles Linear
@@ -25,7 +25,7 @@ public class ShootingPhysics {
 
   public static AimingSolution calculateAimingSolution(
       Pose2d robotPose,
-      ChassisVelocities robotSpeeds,
+      ChassisSpeeds robotSpeeds,
       Translation2d turretOffset,
       Translation2d targetLocation,
       double exitVelocityMps) {
@@ -35,7 +35,7 @@ public class ShootingPhysics {
     Translation2d turretTranslation = turretPose.getTranslation();
 
     // 2. Calculate the True Velocity of the Turret (Linear + Tangential)
-    ChassisVelocities turretVelocity =
+    ChassisSpeeds turretVelocity =
         getTurretFieldVelocity(robotSpeeds, turretOffset, robotPose.getRotation());
 
     // 3. Calculate Distance to Target
@@ -45,8 +45,8 @@ public class ShootingPhysics {
     double timeOfFlight = rawDistance / exitVelocityMps;
 
     // 5. Calculate Drift
-    double driftX = turretVelocity.vx * timeOfFlight;
-    double driftY = turretVelocity.vy * timeOfFlight;
+    double driftX = turretVelocity.vxMetersPerSecond * timeOfFlight;
+    double driftY = turretVelocity.vyMetersPerSecond * timeOfFlight;
 
     // 6. Calculate Virtual Target (Translation)
     Translation2d virtualTargetTrans =
@@ -71,12 +71,12 @@ public class ShootingPhysics {
     return new AimingSolution(robotRelativeAngle, effectiveDistance, virtualTargetPose);
   }
 
-  private static ChassisVelocities getTurretFieldVelocity(
-      ChassisVelocities robotSpeeds, Translation2d offset, Rotation2d robotHeading) {
+  private static ChassisSpeeds getTurretFieldVelocity(
+      ChassisSpeeds robotSpeeds, Translation2d offset, Rotation2d robotHeading) {
 
-    double vX_robot = robotSpeeds.vx;
-    double vY_robot = robotSpeeds.vy;
-    double omega = robotSpeeds.omega;
+    double vX_robot = robotSpeeds.vxMetersPerSecond;
+    double vY_robot = robotSpeeds.vyMetersPerSecond;
+    double omega = robotSpeeds.omegaRadiansPerSecond;
 
     double vX_turret_robot = vX_robot - (omega * offset.getY());
     double vY_turret_robot = vY_robot + (omega * offset.getX());
@@ -84,7 +84,7 @@ public class ShootingPhysics {
     Translation2d robotRelVel = new Translation2d(vX_turret_robot, vY_turret_robot);
     Translation2d fieldRelVel = robotRelVel.rotateBy(robotHeading);
 
-    return new ChassisVelocities(fieldRelVel.getX(), fieldRelVel.getY(), omega);
+    return new ChassisSpeeds(fieldRelVel.getX(), fieldRelVel.getY(), omega);
   }
 
   private ShootingPhysics() {}

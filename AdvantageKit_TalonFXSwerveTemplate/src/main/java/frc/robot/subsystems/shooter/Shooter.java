@@ -4,23 +4,19 @@
 
 package frc.robot.subsystems.shooter;
 
+import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import frc.robot.util.ShootingTables;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.util.Alert;
-import org.wpilib.util.Alert.Level;
 
 public class Shooter extends SubsystemBase {
   private final ShooterIO io;
   private final ShooterIOInputsAutoLogged inputs = new ShooterIOInputsAutoLogged();
 
-  private final Alert flywheelLeftAlert =
-      new Alert(
-          "Disconnected left flywheel (ID " + ShooterConstants.FlywheelLeftID + ").", Level.HIGH);
-  private final Alert flywheelRightAlert =
-      new Alert(
-          "Disconnected right flywheel (ID " + ShooterConstants.FlywheelRightID + ").", Level.HIGH);
+  private final Alert disconnectedAlert =
+      new Alert("Disconnected shooter motor.", AlertType.kError);
 
   private double targetRPM = 0.0;
 
@@ -32,8 +28,7 @@ public class Shooter extends SubsystemBase {
   public void periodic() {
     io.updateInputs(inputs);
     Logger.processInputs("Shooter", inputs);
-    flywheelLeftAlert.set(!inputs.flywheelLeftConnected);
-    flywheelRightAlert.set(!inputs.flywheelRightConnected);
+    disconnectedAlert.set(!inputs.shooterConnected);
   }
 
   public void setRPM(boolean forcePrecise, double rpm) {

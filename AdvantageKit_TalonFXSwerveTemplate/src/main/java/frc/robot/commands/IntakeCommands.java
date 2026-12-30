@@ -4,15 +4,13 @@
 
 package frc.robot.commands;
 
+import edu.wpi.first.wpilibj2.command.Command;
+import edu.wpi.first.wpilibj2.command.Commands;
 import frc.robot.subsystems.Intake.Intake;
 import frc.robot.subsystems.Intake.IntakeConstants;
-import frc.robot.subsystems.kicker.Kicker;
-import frc.robot.subsystems.shooter.Shooter;
 import frc.robot.subsystems.spindexer.Spindexer;
 import frc.robot.subsystems.spindexer.SpindexerConstants;
 import frc.robot.subsystems.superstructure.superstructure;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
 
 /* You should consider using the more terse Command factories API instead https://docs.wpilib.org/en/stable/docs/software/commandbased/organizing-command-based.html#defining-commands */
 public class IntakeCommands {
@@ -53,22 +51,9 @@ public class IntakeCommands {
   }
 
   public static Command robotUnjam(
-      Intake intake,
-      Spindexer spindexer,
-      Kicker kicker,
-      Shooter shooter,
-      superstructure superstructure) {
+      Intake intake, Spindexer spindexer, superstructure superstructure) {
     return Commands.parallel(
-        Commands.run(
-            () -> {
-              spindexer.spin(SpindexerConstants.kUnjamRPM);
-              kicker.stop();
-              shooter.stop();
-            },
-            spindexer,
-            kicker,
-            shooter,
-            superstructure),
+        Commands.run(() -> spindexer.spin(SpindexerConstants.kUnjamRPM), spindexer, superstructure),
         shakeFeeder(intake));
   }
 }

@@ -10,12 +10,13 @@ package frc.robot.subsystems.drive;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
+import edu.wpi.first.math.geometry.Rotation2d;
+import edu.wpi.first.math.kinematics.SwerveModulePosition;
+import edu.wpi.first.math.kinematics.SwerveModuleState;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj.Alert;
+import edu.wpi.first.wpilibj.Alert.AlertType;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.SwerveModulePosition;
-import org.wpilib.math.kinematics.SwerveModuleVelocity;
-import org.wpilib.math.util.UnitConversions;
-import org.wpilib.util.Alert;
 
 public class Module {
   private final ModuleIO io;
@@ -41,14 +42,14 @@ public class Module {
     driveDisconnectedAlert =
         new Alert(
             "Disconnected drive motor on module " + Integer.toString(index) + ".",
-            Alert.Level.HIGH);
+            AlertType.kError);
     turnDisconnectedAlert =
         new Alert(
-            "Disconnected turn motor on module " + Integer.toString(index) + ".", Alert.Level.HIGH);
+            "Disconnected turn motor on module " + Integer.toString(index) + ".", AlertType.kError);
     turnEncoderDisconnectedAlert =
         new Alert(
             "Disconnected turn encoder on module " + Integer.toString(index) + ".",
-            Alert.Level.HIGH);
+            AlertType.kError);
   }
 
   public void periodic() {
@@ -70,24 +71,21 @@ public class Module {
     turnEncoderDisconnectedAlert.set(!inputs.turnEncoderConnected);
   }
 
-  /** Runs the module with the specified setpoint velocity. Returns the optimized velocity. */
-  public SwerveModuleVelocity runVelocity(SwerveModuleVelocity velocity) {
+  /** Runs the module with the specified setpoint state. Mutates the state to optimize it. */
+  public void runSetpoint(SwerveModuleState state) {
     // Optimize velocity setpoint
-    velocity = velocity.optimize(getAngle());
-    velocity = velocity.cosineScale(inputs.turnPosition);
+    state.optimize(getAngle());
+    state.cosineScale(inputs.turnPosition);
 
     // Apply setpoints
-    io.setDriveVelocity(velocity.velocity / constants.WheelRadius);
-    io.setTurnPosition(velocity.angle);
-
-    // Return optimized velocity
-    return velocity;
+    io.setDriveVelocity(state.speedMetersPerSecond / constants.WheelRadius);
+    io.setTurnPosition(state.angle);
   }
 
   /** Runs the module with the specified output while controlling to zero degrees. */
   public void runCharacterization(double output) {
     io.setDriveOpenLoop(output);
-    io.setTurnPosition(Rotation2d.ZERO);
+    io.setTurnPosition(Rotation2d.kZero);
   }
 
   /** Disables all outputs to motors. */
@@ -116,9 +114,9 @@ public class Module {
     return new SwerveModulePosition(getPositionMeters(), getAngle());
   }
 
-  /** Returns the module velocity (turn angle and drive velocity). */
-  public SwerveModuleVelocity getVelocity() {
-    return new SwerveModuleVelocity(getVelocityMetersPerSec(), getAngle());
+  /** Returns the module state (turn angle and drive velocity). */
+  public SwerveModuleState getState() {
+    return new SwerveModuleState(getVelocityMetersPerSec(), getAngle());
   }
 
   /** Returns the module positions received this cycle. */
@@ -138,6 +136,6 @@ public class Module {
 
   /** Returns the module velocity in rotations/sec (Phoenix native units). */
   public double getFFCharacterizationVelocity() {
-    return UnitConversions.radiansToRotations(inputs.driveVelocityRadPerSec);
+    return Units.radiansToRotations(inputs.driveVelocityRadPerSec);
   }
 }

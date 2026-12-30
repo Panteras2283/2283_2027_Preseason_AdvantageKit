@@ -1,18 +1,17 @@
 package frc.robot.subsystems.vision;
 
-import frc.robot.FieldConstants;
+import edu.wpi.first.math.Matrix;
+import edu.wpi.first.math.VecBuilder;
+import edu.wpi.first.math.geometry.Pose2d;
+import edu.wpi.first.math.numbers.N1;
+import edu.wpi.first.math.numbers.N3;
+import edu.wpi.first.math.util.Units;
+import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import frc.robot.Constants;
 import frc.robot.subsystems.drive.Drive;
 import java.util.ArrayList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
-import org.wpilib.command2.SubsystemBase;
-import org.wpilib.drivers.vision.limelight.PoseEstimateConfig;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.linalg.Matrix;
-import org.wpilib.math.linalg.VecBuilder;
-import org.wpilib.math.numbers.N1;
-import org.wpilib.math.numbers.N3;
-import org.wpilib.math.util.UnitConversions;
 
 /**
  * Owns however many cameras are plugged in (Limelight, PhotonVision, or both -- see RobotContainer)
@@ -50,7 +49,7 @@ public class Vision extends SubsystemBase {
   @Override
   public void periodic() {
     double headingDeg = drive.getPose().getRotation().getDegrees();
-    double omegaRps = UnitConversions.radiansToRotations(drive.getChassisSpeeds().omega);
+    double omegaRps = Units.radiansToRotations(drive.getChassisSpeeds().omegaRadiansPerSecond);
 
     List<Pose2d> allPoses = new ArrayList<>();
     List<Pose2d> acceptedPoses = new ArrayList<>();
@@ -95,10 +94,12 @@ public class Vision extends SubsystemBase {
       return RejectionReason.HIGH_ANGULAR_RATE;
     }
     // A flipped-tag solution often lands the robot outside the field -- a cheap sanity gate.
-    // The origin is at field center, so the walls are at +/- half the field size.
-    if (Math.abs(in.estimatedPose.getX()) > FieldConstants.kLengthMeters / 2.0 + FIELD_MARGIN_METERS
-        || Math.abs(in.estimatedPose.getY())
-            > FieldConstants.kWidthMeters / 2.0 + FIELD_MARGIN_METERS) {
+    double x = in.estimatedPose.getX();
+    double y = in.estimatedPose.getY();
+    if (x < -FIELD_MARGIN_METERS
+        || x > Constants.AutopilotConstants.FIELD_LENGTH_METERS + FIELD_MARGIN_METERS
+        || y < -FIELD_MARGIN_METERS
+        || y > Constants.AutopilotConstants.FIELD_WIDTH_METERS + FIELD_MARGIN_METERS) {
       return RejectionReason.OFF_FIELD;
     }
     return RejectionReason.NONE;
@@ -128,10 +129,6 @@ public class Vision extends SubsystemBase {
       degStds = 5 + (2 * dist);
     }
 
-    double thetaStds =
-        in.measuresHeading
-            ? UnitConversions.degreesToRadians(degStds)
-            : PoseEstimateConfig.UNTRUSTED;
-    return VecBuilder.fill(xyStds, xyStds, thetaStds);
+    return VecBuilder.fill(xyStds, xyStds, Units.degreesToRadians(degStds));
   }
 }

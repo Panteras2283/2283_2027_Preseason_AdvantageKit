@@ -1,5 +1,8 @@
 package frc.robot.subsystems.vision;
 
+import edu.wpi.first.apriltag.AprilTagFieldLayout;
+import edu.wpi.first.apriltag.AprilTagFields;
+import edu.wpi.first.math.geometry.Transform3d;
 import java.util.List;
 import java.util.Optional;
 import org.photonvision.EstimatedRobotPose;
@@ -7,9 +10,6 @@ import org.photonvision.PhotonCamera;
 import org.photonvision.PhotonPoseEstimator;
 import org.photonvision.targeting.PhotonPipelineResult;
 import org.photonvision.targeting.PhotonTrackedTarget;
-import org.wpilib.fields.Field;
-import org.wpilib.fields.Fields;
-import org.wpilib.math.geometry.Transform3d;
 
 /** Real hardware IO -- a single PhotonVision coprocessor camera doing multi-tag PnP. */
 public class VisionIOPhotonVision implements VisionIO {
@@ -19,14 +19,14 @@ public class VisionIOPhotonVision implements VisionIO {
   public VisionIOPhotonVision(String cameraName, Transform3d robotToCamera) {
     camera = new PhotonCamera(cameraName);
 
-    Field field = null;
+    AprilTagFieldLayout fieldLayout = null;
     try {
-      field = Field.loadField(Fields.FRC_2026_REBUILT_WELDED);
+      fieldLayout = AprilTagFieldLayout.loadField(AprilTagFields.k2026RebuiltWelded);
     } catch (Exception e) {
-      System.out.println("Failed to load field layout: " + e.getMessage());
+      System.out.println("Failed to load AprilTagFieldLayout: " + e.getMessage());
     }
 
-    estimator = field == null ? null : new PhotonPoseEstimator(field, robotToCamera);
+    estimator = fieldLayout == null ? null : new PhotonPoseEstimator(fieldLayout, robotToCamera);
   }
 
   @Override

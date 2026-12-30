@@ -11,8 +11,8 @@
           "expanded": [
             "/Drive",
             "/RealOutputs",
-            "/RealOutputs/SwerveModuleVelocities",
-            "/RealOutputs/SwerveChassisVelocities",
+            "/RealOutputs/SwerveStates",
+            "/RealOutputs/SwerveChassisSpeeds",
             "/RealOutputs/Odometry"
           ]
         },
@@ -33,9 +33,9 @@
               "controller": {
                 "sources": [
                   {
-                    "type": "moduleVelocities",
-                    "logKey": "/RealOutputs/SwerveModuleVelocities/Measured",
-                    "logType": "SwerveModuleVelocity[]",
+                    "type": "states",
+                    "logKey": "/RealOutputs/SwerveStates/Measured",
+                    "logType": "SwerveModuleState[]",
                     "visible": true,
                     "options": {
                       "color": "#ff0000",
@@ -43,9 +43,9 @@
                     }
                   },
                   {
-                    "type": "moduleVelocities",
-                    "logKey": "/RealOutputs/SwerveModuleVelocities/SetpointsOptimized",
-                    "logType": "SwerveModuleVelocity[]",
+                    "type": "states",
+                    "logKey": "/RealOutputs/SwerveStates/SetpointsOptimized",
+                    "logType": "SwerveModuleState[]",
                     "visible": true,
                     "options": {
                       "color": "#00ffff",
@@ -53,18 +53,18 @@
                     }
                   },
                   {
-                    "type": "robotVelocities",
-                    "logKey": "/RealOutputs/SwerveChassisVelocities/Measured",
-                    "logType": "ChassisVelocities",
+                    "type": "chassisSpeeds",
+                    "logKey": "/RealOutputs/SwerveChassisSpeeds/Measured",
+                    "logType": "ChassisSpeeds",
                     "visible": true,
                     "options": {
                       "color": "#ff0000"
                     }
                   },
                   {
-                    "type": "robotVelocities",
-                    "logKey": "/RealOutputs/SwerveChassisVelocities/Setpoints",
-                    "logType": "ChassisVelocities",
+                    "type": "chassisSpeeds",
+                    "logKey": "/RealOutputs/SwerveChassisSpeeds/Setpoints",
+                    "logType": "ChassisSpeeds",
                     "visible": true,
                     "options": {
                       "color": "#00ffff"
@@ -118,8 +118,7 @@
                     "visible": true,
                     "options": {
                       "model": "Crab Bot",
-                      "color": "#ff8c00",
-                      "fadeOut": "on"
+                      "color": "#ff8c00"
                     }
                   }
                 ],
@@ -201,8 +200,7 @@
                   "preset": null
                 },
                 "leftFilter": 0,
-                "rightFilter": 0,
-                "showRobotMode": true
+                "rightFilter": 0
               },
               "controllerUUID": "ol8lk80m83ma3aegae849d6k1d29sp7d",
               "renderer": null,
@@ -267,8 +265,7 @@
                   "preset": null
                 },
                 "leftFilter": 0,
-                "rightFilter": 0,
-                "showRobotMode": true
+                "rightFilter": 0
               },
               "controllerUUID": "7jj1f83nsv59dd2ou11ls3ccz5tq1293",
               "renderer": null,
@@ -281,7 +278,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/SwerveModuleVelocities/Measured/0/angle/value",
+                    "logKey": "/RealOutputs/SwerveStates/Measured/0/angle/value",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -291,7 +288,7 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/SwerveModuleVelocities/SetpointsOptimized/0/angle/value",
+                    "logKey": "/RealOutputs/SwerveStates/SetpointsOptimized/0/angle/value",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -313,8 +310,7 @@
                   "preset": null
                 },
                 "leftFilter": 0,
-                "rightFilter": 0,
-                "showRobotMode": true
+                "rightFilter": 0
               },
               "controllerUUID": "kj6tf6sxm5g04wnjrhed6mx2wpccmqtn",
               "renderer": null,
@@ -327,7 +323,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/SwerveModuleVelocities/Measured/0/velocity",
+                    "logKey": "/RealOutputs/SwerveStates/Measured/0/speed",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -337,7 +333,7 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/SwerveModuleVelocities/SetpointsOptimized/0/velocity",
+                    "logKey": "/RealOutputs/SwerveStates/SetpointsOptimized/0/speed",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -359,8 +355,7 @@
                   "preset": null
                 },
                 "leftFilter": 0,
-                "rightFilter": 0,
-                "showRobotMode": true
+                "rightFilter": 0
               },
               "controllerUUID": "bctxg9pmwpo31m9bv9ofr92oqqtbpqzp",
               "renderer": null,
@@ -373,7 +368,7 @@
                 "leftSources": [
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/SwerveChassisVelocities/Measured/vx",
+                    "logKey": "/RealOutputs/SwerveChassisSpeeds/Measured/vx",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -383,7 +378,7 @@
                   },
                   {
                     "type": "stepped",
-                    "logKey": "/RealOutputs/SwerveChassisVelocities/Measured/vy",
+                    "logKey": "/RealOutputs/SwerveChassisSpeeds/Measured/vy",
                     "logType": "Number",
                     "visible": true,
                     "options": {
@@ -405,8 +400,7 @@
                   "preset": null
                 },
                 "leftFilter": 0,
-                "rightFilter": 0,
-                "showRobotMode": true
+                "rightFilter": 0
               },
               "controllerUUID": "oy3vmjuhr7g36evikwnmjhfacl30mzn5",
               "renderer": null,
@@ -452,8 +446,7 @@
                   "preset": null
                 },
                 "leftFilter": 0,
-                "rightFilter": 0,
-                "showRobotMode": true
+                "rightFilter": 0
               },
               "controllerUUID": "efudylbvebbv1ga2kosknov0uegmtj7h",
               "renderer": null,
@@ -465,5 +458,5 @@
     }
   ],
   "satellites": [],
-  "version": "27.0.0"
+  "version": "26.0.0"
 }

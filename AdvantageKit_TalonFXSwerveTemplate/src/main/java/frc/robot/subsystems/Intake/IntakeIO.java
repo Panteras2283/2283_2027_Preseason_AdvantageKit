@@ -5,21 +5,17 @@
 package frc.robot.subsystems.Intake;
 
 import org.littletonrobotics.junction.AutoLog;
-import org.littletonrobotics.junction.GenerateBlank;
 
 /** Add your docs here. */
-@GenerateBlank
 public interface IntakeIO {
   @AutoLog
   public static class IntakeIOInputs {
-    public boolean leftPivotConnected = false;
-    public boolean rightPivotConnected = false;
+    public boolean pivotConnected = false;
 
     public double leftPivotPositionRots = 0.0;
     public double rightPivotPositionRots = 0.0;
 
-    public boolean leftFeederConnected = false;
-    public boolean rightFeederConnected = false;
+    public boolean feederConnected = false;
     public double feederRightVelocityRps = 0.0;
     public double feederLeftVelocityRps = 0.0;
     public double feederAppliedVolts = 0.0;

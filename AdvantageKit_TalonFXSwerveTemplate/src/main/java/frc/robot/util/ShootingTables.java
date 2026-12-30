@@ -4,7 +4,7 @@
 
 package frc.robot.util;
 
-import org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;
+import edu.wpi.first.math.interpolation.InterpolatingDoubleTreeMap;
 
 /** Add your docs here. */
 public class ShootingTables {

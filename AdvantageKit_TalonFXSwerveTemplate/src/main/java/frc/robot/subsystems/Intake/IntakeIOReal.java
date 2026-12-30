@@ -12,17 +12,13 @@ import com.ctre.phoenix6.controls.VelocityVoltage;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
-import frc.robot.CanBuses;
 
 /** Add your docs here. */
 public class IntakeIOReal implements IntakeIO {
-  private final TalonFX pivotLeft = new TalonFX(IntakeConstants.PivotLeftID, CanBuses.kMechanisms);
-  private final TalonFX pivotRight =
-      new TalonFX(IntakeConstants.PivotRightID, CanBuses.kMechanisms);
-  private final TalonFX feederLeft =
-      new TalonFX(IntakeConstants.FeederLeftID, CanBuses.kMechanisms);
-  private final TalonFX feederRight =
-      new TalonFX(IntakeConstants.FeederRightID, CanBuses.kMechanisms);
+  private final TalonFX pivotLeft = new TalonFX(IntakeConstants.PivotLeftID);
+  private final TalonFX pivotRight = new TalonFX(IntakeConstants.PivotRightID);
+  private final TalonFX feederLeft = new TalonFX(IntakeConstants.FeederLeftID);
+  private final TalonFX feederRight = new TalonFX(IntakeConstants.FeederRightID);
 
   private final MotionMagicVoltage leftPivotRequest = new MotionMagicVoltage(0);
   private final MotionMagicVoltage rightPivotRequest = new MotionMagicVoltage(0);
@@ -43,8 +39,8 @@ public class IntakeIOReal implements IntakeIO {
 
     feederRight.getConfigurator().apply(cfgF);
     feederLeft.getConfigurator().apply(cfgF);
-    feederRight.configNeutralMode(NeutralModeValue.Coast);
-    feederLeft.configNeutralMode(NeutralModeValue.Coast);
+    feederRight.setNeutralMode(NeutralModeValue.Coast);
+    feederLeft.setNeutralMode(NeutralModeValue.Coast);
     feederLeft.setControl(new Follower(IntakeConstants.FeederRightID, MotorAlignmentValue.Opposed));
   }
 
@@ -62,24 +58,21 @@ public class IntakeIOReal implements IntakeIO {
 
     pivotLeft.getConfigurator().apply(cfgMm);
     pivotRight.getConfigurator().apply(cfgMm);
-    pivotLeft.configNeutralMode(NeutralModeValue.Brake);
-    pivotRight.configNeutralMode(NeutralModeValue.Brake);
+    pivotLeft.setNeutralMode(NeutralModeValue.Brake);
+    pivotRight.setNeutralMode(NeutralModeValue.Brake);
     pivotLeft.setPosition(0);
     pivotRight.setPosition(0);
   }
 
   @Override
   public void updateInputs(IntakeIOInputs inputs) {
-    inputs.leftPivotConnected = pivotLeft.isConnected();
-    inputs.rightPivotConnected = pivotRight.isConnected();
+    inputs.pivotConnected = pivotLeft.isConnected() && pivotRight.isConnected();
     inputs.leftPivotPositionRots = pivotLeft.getPosition().getValueAsDouble();
     inputs.rightPivotPositionRots = pivotRight.getPosition().getValueAsDouble();
 
-    inputs.leftFeederConnected = feederLeft.isConnected();
-    inputs.rightFeederConnected = feederRight.isConnected();
+    inputs.feederConnected = feederRight.isConnected();
     inputs.feederRightVelocityRps = feederRight.getVelocity().getValueAsDouble();
     inputs.feederLeftVelocityRps = feederLeft.getVelocity().getValueAsDouble();
-    inputs.feederAppliedVolts = feederRight.getMotorVoltage().getValueAsDouble();
     inputs.feederCurrentAmps = feederRight.getStatorCurrent().getValueAsDouble();
   }
 
@@ -102,7 +95,7 @@ public class IntakeIOReal implements IntakeIO {
   @Override
   public void setBrakeMode(boolean enable) {
     NeutralModeValue mode = enable ? NeutralModeValue.Brake : NeutralModeValue.Coast;
-    pivotLeft.configNeutralMode(mode);
-    pivotRight.configNeutralMode(mode);
+    pivotLeft.setNeutralMode(mode);
+    pivotRight.setNeutralMode(mode);
   }
 }

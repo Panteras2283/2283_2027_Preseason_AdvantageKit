@@ -4,12 +4,12 @@
 
 package frc.robot.subsystems.shooter;
 
-import org.wpilib.math.controller.PIDController;
-import org.wpilib.math.controller.SimpleMotorFeedforward;
-import org.wpilib.math.system.DCMotor;
-import org.wpilib.math.system.Models;
-import org.wpilib.math.util.UnitConversions;
-import org.wpilib.simulation.DCMotorSim;
+import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.math.controller.PIDController;
+import edu.wpi.first.math.controller.SimpleMotorFeedforward;
+import edu.wpi.first.math.system.plant.DCMotor;
+import edu.wpi.first.math.system.plant.LinearSystemId;
+import edu.wpi.first.wpilibj.simulation.DCMotorSim;
 
 /** Add your docs here. */
 public class ShooterIOSim implements ShooterIO {
@@ -17,8 +17,7 @@ public class ShooterIOSim implements ShooterIO {
 
   private final DCMotorSim sim =
       new DCMotorSim(
-          Models.angularPositionFromPhysicalConstants(
-              DCMotor.getKrakenX60(1), MOMENT_OF_INERTIA_KG_M2, 1.0),
+          LinearSystemId.createDCMotorSystem(DCMotor.getKrakenX60(1), MOMENT_OF_INERTIA_KG_M2, 1.0),
           DCMotor.getKrakenX60(1));
 
   private final PIDController controller =
@@ -34,23 +33,20 @@ public class ShooterIOSim implements ShooterIO {
   public void updateInputs(ShooterIOInputs inputs) {
     if (closedLoop) {
       appliedVolts =
-          Math.clamp(
+          MathUtil.clamp(
               ff.calculate(targetRPS)
-                  + controller.calculate(
-                      UnitConversions.radiansToRotations(sim.getAngularVelocity()), targetRPS),
-              -12.0,
-              12.0);
+                  + controller.calculate(sim.getAngularVelocityRPM() / 60.0, targetRPS),
+              -12,
+              12);
     }
     sim.setInputVoltage(appliedVolts);
     sim.update(0.02);
 
-    inputs.flywheelLeftConnected = true;
-    inputs.flywheelRightConnected = true;
-    inputs.FlywheelRightRPM =
-        UnitConversions.radiansPerSecondToRotationsPerMinute(sim.getAngularVelocity());
-    inputs.FlywheelLeftRPM = inputs.FlywheelRightRPM;
+    inputs.shooterConnected = true;
+    inputs.FlywheelRightRPM = sim.getAngularVelocityRPM();
+    inputs.FlywheelLeftRPM = sim.getAngularVelocityRPM();
     inputs.appliedVolts = appliedVolts;
-    inputs.currentAmps = Math.abs(sim.getMotorCurrent());
+    inputs.currentAmps = Math.abs(sim.getCurrentDrawAmps());
   }
 
   @Override
