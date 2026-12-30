@@ -10,14 +10,13 @@ package frc.robot.subsystems.drive;
 import com.ctre.phoenix6.configs.CANcoderConfiguration;
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
-import org.wpilib.math.util.MathUtil;
 import org.wpilib.math.controller.PIDController;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.system.DCMotor;
 import org.wpilib.math.system.Models;
 import org.wpilib.math.util.UnitConversions;
-import org.wpilib.system.Timer;
 import org.wpilib.simulation.DCMotorSim;
+import org.wpilib.system.Timer;
 
 /**
  * Physics sim implementation of module IO. The sim models are configured using a set of module
@@ -29,9 +28,11 @@ public class ModuleIOSim implements ModuleIO {
   private static final double DRIVE_KP = 0.05;
   private static final double DRIVE_KD = 0.0;
   private static final double DRIVE_KS = 0.0;
-  private static final double DRIVE_KV_ROT =
-      0.91035; // Same units as TunerConstants: (volt * secs) / rotation
-  private static final double DRIVE_KV = 1.0 / UnitConversions.rotationsToRadians(1.0 / DRIVE_KV_ROT);
+  // Same units as TunerConstants: (volt * secs) / rotation. The template value (0.91035) is for a
+  // 7.3636:1 drive reduction, scaled here to this robot's 5.6:1 (0.91035 * 5.6 / 7.3636).
+  private static final double DRIVE_KV_ROT = 0.69232;
+  private static final double DRIVE_KV =
+      1.0 / UnitConversions.rotationsToRadians(1.0 / DRIVE_KV_ROT);
   private static final double TURN_KP = 8.0;
   private static final double TURN_KD = 0.0;
   private static final DCMotor DRIVE_GEARBOX = DCMotor.getKrakenX60Foc(1);
@@ -71,8 +72,7 @@ public class ModuleIOSim implements ModuleIO {
   public void updateInputs(ModuleIOInputs inputs) {
     // Run closed-loop control
     if (driveClosedLoop) {
-      driveAppliedVolts =
-          driveFFVolts + driveController.calculate(driveSim.getAngularVelocity());
+      driveAppliedVolts = driveFFVolts + driveController.calculate(driveSim.getAngularVelocity());
     } else {
       driveController.reset();
     }
@@ -93,7 +93,7 @@ public class ModuleIOSim implements ModuleIO {
     inputs.drivePositionRad = driveSim.getAngularPosition();
     inputs.driveVelocityRadPerSec = driveSim.getAngularVelocity();
     inputs.driveAppliedVolts = driveAppliedVolts;
-    inputs.driveCurrentAmps = Math.abs(driveSim.getCurrentDrawAmps());
+    inputs.driveCurrentAmps = Math.abs(driveSim.getMotorCurrent());
 
     // Update turn inputs
     inputs.turnConnected = true;
@@ -102,7 +102,7 @@ public class ModuleIOSim implements ModuleIO {
     inputs.turnPosition = new Rotation2d(turnSim.getAngularPosition());
     inputs.turnVelocityRadPerSec = turnSim.getAngularVelocity();
     inputs.turnAppliedVolts = turnAppliedVolts;
-    inputs.turnCurrentAmps = Math.abs(turnSim.getCurrentDrawAmps());
+    inputs.turnCurrentAmps = Math.abs(turnSim.getMotorCurrent());
 
     // Update odometry inputs (50Hz because high-frequency odometry in sim doesn't
     // matter)
