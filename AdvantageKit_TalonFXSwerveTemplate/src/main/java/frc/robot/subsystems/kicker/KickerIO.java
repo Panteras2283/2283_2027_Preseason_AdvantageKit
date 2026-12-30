@@ -5,8 +5,10 @@
 package frc.robot.subsystems.kicker;
 
 import org.littletonrobotics.junction.AutoLog;
+import org.littletonrobotics.junction.GenerateBlank;
 
 /** Add your docs here. */
+@GenerateBlank
 public interface KickerIO {
   @AutoLog
   public static class KickerIOInputs {
@@ -14,6 +16,7 @@ public interface KickerIO {
     public double kickerAppliedPercent = 0.0;
     public double kickerCurrentAmps = 0.0;
 
+    public boolean rollerConnected = false;
     public double rollerAppliedPercent = 0.0;
     public double rollerCurrentAmps = 0.0;
   }

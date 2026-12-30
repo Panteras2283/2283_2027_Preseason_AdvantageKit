@@ -10,10 +10,11 @@ import com.ctre.phoenix6.controls.NeutralOut;
 import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
+import frc.robot.CanBuses;
 
 /** Add your docs here. */
 public class TurretIOReal implements TurretIO {
-  private final TalonFX motor = new TalonFX(TurretConstants.TurretID);
+  private final TalonFX motor = new TalonFX(TurretConstants.TurretID, CanBuses.kMechanisms);
 
   private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0);
   private final VoltageOut voltageRequest = new VoltageOut(0);
@@ -41,7 +42,7 @@ public class TurretIOReal implements TurretIO {
     config.CurrentLimits.StatorCurrentLimitEnable = true;
 
     motor.getConfigurator().apply(config);
-    motor.setNeutralMode(NeutralModeValue.Coast);
+    motor.configNeutralMode(NeutralModeValue.Coast);
     motor.setPosition(0);
   }
 

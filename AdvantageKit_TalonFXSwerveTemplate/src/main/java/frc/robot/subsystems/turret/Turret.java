@@ -4,19 +4,20 @@
 
 package frc.robot.subsystems.turret;
 
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.util.Alert;
-import org.wpilib.util.Alert.Level;
-import org.wpilib.command2.SubsystemBase;
 import org.littletonrobotics.junction.AutoLogOutput;
 import org.littletonrobotics.junction.Logger;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.util.Alert;
+import org.wpilib.util.Alert.Level;
 
 public class Turret extends SubsystemBase {
   private final TurretIO io;
   private final TurretIOInputsAutoLogged inputs = new TurretIOInputsAutoLogged();
 
-  private final Alert disconnectedAlert = new Alert("Disconnected turret", Level.HIGH);
+  private final Alert disconnectedAlert =
+      new Alert("Disconnected turret (ID " + TurretConstants.TurretID + ").", Level.HIGH);
 
   private Rotation2d goal = Rotation2d.ZERO;
 
