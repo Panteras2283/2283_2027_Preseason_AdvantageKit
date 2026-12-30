@@ -1,0 +1,33 @@
+name: Revisa
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  robot:
+    name: Compila el robot
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AdvantageKit_TalonFXSwerveTemplate
+    steps:
+      - uses: actions/checkout@v7
+      # WPILib 2027 pide Java 25. Ya no hace falta el contenedor del roboRIO.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: sh gradlew build
+
+  mapa:
+    name: Mapa y documentación
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/mapa.py --revisa
