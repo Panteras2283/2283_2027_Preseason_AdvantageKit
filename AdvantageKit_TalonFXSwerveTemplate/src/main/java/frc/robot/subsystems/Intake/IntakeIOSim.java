@@ -4,13 +4,13 @@
 
 package frc.robot.subsystems.Intake;
 
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.controller.ProfiledPIDController;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.LinearSystemId;
-import edu.wpi.first.math.trajectory.TrapezoidProfile;
-import edu.wpi.first.wpilibj.simulation.FlywheelSim;
-import edu.wpi.first.wpilibj.simulation.SingleJointedArmSim;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.controller.ProfiledPIDController;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.Models;
+import org.wpilib.math.trajectory.TrapezoidProfile;
+import org.wpilib.simulation.FlywheelSim;
+import org.wpilib.simulation.SingleJointedArmSim;
 
 /** Add your docs here. */
 public class IntakeIOSim implements IntakeIO {
@@ -27,7 +27,7 @@ public class IntakeIOSim implements IntakeIO {
 
   private final FlywheelSim feederSim =
       new FlywheelSim(
-          LinearSystemId.createFlywheelSystem(DCMotor.getFalcon500(2), 0, 0),
+          Models.angularVelocityFromPhysicalConstants(DCMotor.getFalcon500(2), 0, 0),
           DCMotor.getFalcon500(2),
           0);
 
@@ -47,14 +47,14 @@ public class IntakeIOSim implements IntakeIO {
 
   @Override
   public void updateInputs(IntakeIOInputs inputs) {
-    double leftPivotVolts = leftPivotController.calculate(pivotSim.getAngleRads(), leftTargetRots);
+    double leftPivotVolts = leftPivotController.calculate(pivotSim.getAngle(), leftTargetRots);
     double rightPivotVolts =
-        rightPivotController.calculate(pivotSim.getAngleRads(), rightTargetRots);
+        rightPivotController.calculate(pivotSim.getAngle(), rightTargetRots);
 
     double feederVolts =
         useDutyCycle
             ? (dutyCyclePercent * 12.0)
-            : feederController.calculate(feederSim.getAngularVelocityRPM(), feederTargetVelocity);
+            : feederController.calculate((feederSim.getAngularVelocity() * 60 / (2 * Math.PI)), feederTargetVelocity);
 
     pivotSim.setInputVoltage((leftPivotVolts + rightPivotVolts) / 2.0);
     feederSim.setInputVoltage(feederVolts);
@@ -63,10 +63,10 @@ public class IntakeIOSim implements IntakeIO {
     feederSim.update(0.02);
 
     inputs.pivotConnected = true;
-    inputs.leftPivotPositionRots = pivotSim.getAngleRads();
-    inputs.rightPivotPositionRots = pivotSim.getAngleRads();
-    inputs.feederRightVelocityRps = feederSim.getAngularVelocityRPM() / 60.0;
-    inputs.feederLeftVelocityRps = feederSim.getAngularVelocityRPM() / 60.0;
+    inputs.leftPivotPositionRots = pivotSim.getAngle();
+    inputs.rightPivotPositionRots = pivotSim.getAngle();
+    inputs.feederRightVelocityRps = (feederSim.getAngularVelocity() * 60 / (2 * Math.PI)) / 60.0;
+    inputs.feederLeftVelocityRps = (feederSim.getAngularVelocity() * 60 / (2 * Math.PI)) / 60.0;
 
     inputs.feederConnected = true;
     inputs.feederAppliedVolts = feederVolts;

@@ -6,18 +6,18 @@ package frc.robot.commands;
 
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.path.PathConstraints;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.GenericHID.RumbleType;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.DeferredCommand;
-import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.UnitConversions;
+import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.DeferredCommand;
+import org.wpilib.command2.button.CommandXboxController;
 import frc.robot.Constants;
 import frc.robot.subsystems.drive.Drive;
 import java.util.Set;
@@ -26,9 +26,9 @@ import java.util.function.Supplier;
 /** Add your docs here. */
 public class DriveToPoseCommands {
   private static final double MAX_SPEED_MPS = 4.7;
-  private static final double MAX_ANGULAR_SPEED_RAD_PER_SEC = Units.rotationsToRadians(0.55);
+  private static final double MAX_ANGULAR_SPEED_RAD_PER_SEC = UnitConversions.rotationsToRadians(0.55);
   private static final double POSE_TOLERANCE_METERS = 0.05;
-  private static final double ANGLE_TOLERANCE_RAD = Units.degreesToRadians(2);
+  private static final double ANGLE_TOLERANCE_RAD = UnitConversions.degreesToRadians(2);
 
   private DriveToPoseCommands() {}
 
@@ -82,24 +82,24 @@ public class DriveToPoseCommands {
             () -> {
               Pose2d current = drive.getPose();
               double xOut =
-                  MathUtil.clamp(
+                  Math.clamp(
                       xController.calculate(current.getX(), target.getX()),
                       -MAX_SPEED_MPS,
                       MAX_SPEED_MPS);
               double yOut =
-                  MathUtil.clamp(
+                  Math.clamp(
                       yController.calculate(current.getY(), target.getY()),
                       -MAX_SPEED_MPS,
                       MAX_SPEED_MPS);
               double rotOut =
-                  MathUtil.clamp(
+                  Math.clamp(
                       rotController.calculate(
                           current.getRotation().getRadians(), target.getRotation().getRadians()),
                       -MAX_ANGULAR_SPEED_RAD_PER_SEC,
                       MAX_ANGULAR_SPEED_RAD_PER_SEC);
 
               drive.runVelocity(
-                  ChassisSpeeds.fromFieldRelativeSpeeds(xOut, yOut, rotOut, current.getRotation()));
+                  new ChassisVelocities(xOut, yOut, rotOut).toRobotRelative(current.getRotation()));
 
               double rumble =
                   (xController.atSetpoint()
