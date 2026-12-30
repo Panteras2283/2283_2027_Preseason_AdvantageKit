@@ -1,0 +1,33 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  robot:
+    name: Build robot code
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AdvantageKit_TalonFXSwerveTemplate
+    steps:
+      - uses: actions/checkout@v7
+      # WPILib 2027 needs Java 25. The roboRIO container is no longer needed.
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - run: sh gradlew build
+
+  map:
+    name: Map and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/repo_map.py --check
