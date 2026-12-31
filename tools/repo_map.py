@@ -79,7 +79,7 @@ def find_id(ids, name, source):
 
 
 def bus_name(text, buses):
-    """The bus behind `CanBuses.kMechanisms`, `CANPort.CAN_S1` or `new CANBus("name")`; None if unknown."""
+    """The bus behind `CanBuses.kIntake`, `CANPort.CAN_S1` or `new CANBus("name")`; None if unknown."""
     port = re.search(r"\bCANPort\.CAN_(S\d)\b", text)
     name = re.search(r'"([^"]*)"', text)
     if port:
@@ -91,7 +91,7 @@ def bus_name(text, buses):
 
 
 def mechanism_buses(project):
-    """{"CanBuses.kSparksPort": "Systemcore S1", …}: which Systemcore port each bus is on."""
+    """{"CanBuses.kFeedingPort": "Systemcore S4", …}: which Systemcore port each bus is on."""
     path = f"{java(project)}/CanBuses.java"
     local = {}
     for name, value in re.findall(r"\bCAN(?:Port|Bus)\s+(\w+)\s*=\s*([^;]+?)\s*;", strip_comments(read(path))):

@@ -17,9 +17,9 @@ import frc.robot.CanBuses;
 /** Add your docs here. */
 public class ShooterIOReal implements ShooterIO {
   private final TalonFX flywheelLeft =
-      new TalonFX(ShooterConstants.FlywheelLeftID, CanBuses.kMechanisms);
+      new TalonFX(ShooterConstants.FlywheelLeftID, CanBuses.kAiming);
   private final TalonFX flywheelRight =
-      new TalonFX(ShooterConstants.FlywheelRightID, CanBuses.kMechanisms);
+      new TalonFX(ShooterConstants.FlywheelRightID, CanBuses.kAiming);
 
   private final VelocityVoltage velocityRequest = new VelocityVoltage(0);
   private final VoltageOut voltageRequest = new VoltageOut(0);

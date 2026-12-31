@@ -14,9 +14,9 @@ import org.wpilib.math.filter.Debouncer;
 /** Add your docs here. */
 public class KickerIOReal implements KickerIO {
   private final TalonFX kickerMotor =
-      new TalonFX(KickerConstants.KickermotorID, CanBuses.kMechanisms);
+      new TalonFX(KickerConstants.KickermotorID, CanBuses.kFeeding);
   private final SparkMax rollerMotor =
-      new SparkMax(CanBuses.kSparksPort, KickerConstants.RollerID, MotorType.kBrushless);
+      new SparkMax(CanBuses.kFeedingPort, KickerConstants.RollerID, MotorType.kBrushless);
 
   private final Debouncer rollerConnectedDebounce =
       new Debouncer(0.5, Debouncer.DebounceType.FALLING);

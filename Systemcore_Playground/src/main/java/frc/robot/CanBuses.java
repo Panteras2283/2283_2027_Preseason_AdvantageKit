@@ -8,25 +8,42 @@ import com.ctre.phoenix6.CANBus;
 import org.wpilib.hardware.bus.CANPort;
 
 /**
- * The CAN buses the mechanisms (intake, kicker, shooter, spindexer, turret) hang from.
+ * The Systemcore CAN port each group of mechanisms hangs from.
  *
- * <p>Systemcore has five ports, S0 to S4, and 2027 vendor classes need the port as well as the ID.
- * Change them here if the harness is plugged somewhere else. S0 is avoided because it is the same
- * bus as the CAN pins on the PWR/BRIDGE connector. The swerve is not here: it stays on the CANivore
- * named in {@code TunerConstants}.
+ * <p>Systemcore has five separate ports, S0 to S4, and 2027 vendor classes need the port as well as
+ * the ID. They are split by job, so a broken wire only takes down the devices on its own port:
  *
- * <p>TalonFX and SPARK can share a port because Systemcore buses start on classic CAN every boot.
- * Do not switch a port with SPARKs to CAN FD ({@code RobotController.setCANBusMode} or CTRE's
- * {@code CANBus.setSystemcoreCANSpeed}): give the SPARKs their own port first.
+ * <ul>
+ *   <li>S0: power distribution, and the Pneumatic Hub if there is one. It is the same bus as the CAN
+ *       pins on the PWR/BRIDGE connector. No code uses it yet.
+ *   <li>S1: intake.
+ *   <li>S2: free. It is the only port where CTRE offers CAN FD, still experimental.
+ *   <li>S3: shooter and turret.
+ *   <li>S4: kicker and spindexer, with both SPARKs.
+ * </ul>
+ *
+ * <p>Change them here if the harness is plugged somewhere else. The swerve is not here: it stays on
+ * the CANivore named in {@code TunerConstants}. The map of the whole robot is in the team wiki.
+ *
+ * <p>TalonFX and SPARK can share S4 because Systemcore buses start on classic CAN every boot. Do not
+ * switch a port with SPARKs to CAN FD ({@code RobotController.setCANBusMode} or CTRE's {@code
+ * CANBus.setSystemcoreCANSpeed}).
  */
 public final class CanBuses {
-  /** TalonFX motors of the mechanisms. */
-  public static final CANPort kMechanismsPort = CANPort.CAN_S1;
+  /** Intake pivots and rollers. */
+  public static final CANPort kIntakePort = CANPort.CAN_S1;
 
-  public static final CANBus kMechanisms = new CANBus(kMechanismsPort);
+  public static final CANBus kIntake = new CANBus(kIntakePort);
 
-  /** SPARK MAX and SPARK Flex: kicker roller and spindexer. */
-  public static final CANPort kSparksPort = CANPort.CAN_S1;
+  /** Shooter flywheels and turret. */
+  public static final CANPort kAimingPort = CANPort.CAN_S3;
+
+  public static final CANBus kAiming = new CANBus(kAimingPort);
+
+  /** Kicker and spindexer. SPARK MAX and SPARK Flex take the port, TalonFX takes the bus. */
+  public static final CANPort kFeedingPort = CANPort.CAN_S4;
+
+  public static final CANBus kFeeding = new CANBus(kFeedingPort);
 
   private CanBuses() {}
 }

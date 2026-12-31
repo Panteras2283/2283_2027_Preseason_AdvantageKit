@@ -14,7 +14,7 @@ import frc.robot.CanBuses;
 
 /** Add your docs here. */
 public class TurretIOReal implements TurretIO {
-  private final TalonFX motor = new TalonFX(TurretConstants.TurretID, CanBuses.kMechanisms);
+  private final TalonFX motor = new TalonFX(TurretConstants.TurretID, CanBuses.kAiming);
 
   private final MotionMagicVoltage positionRequest = new MotionMagicVoltage(0);
   private final VoltageOut voltageRequest = new VoltageOut(0);

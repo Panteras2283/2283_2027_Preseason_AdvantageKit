@@ -16,13 +16,13 @@ import frc.robot.CanBuses;
 
 /** Add your docs here. */
 public class IntakeIOReal implements IntakeIO {
-  private final TalonFX pivotLeft = new TalonFX(IntakeConstants.PivotLeftID, CanBuses.kMechanisms);
+  private final TalonFX pivotLeft = new TalonFX(IntakeConstants.PivotLeftID, CanBuses.kIntake);
   private final TalonFX pivotRight =
-      new TalonFX(IntakeConstants.PivotRightID, CanBuses.kMechanisms);
+      new TalonFX(IntakeConstants.PivotRightID, CanBuses.kIntake);
   private final TalonFX feederLeft =
-      new TalonFX(IntakeConstants.FeederLeftID, CanBuses.kMechanisms);
+      new TalonFX(IntakeConstants.FeederLeftID, CanBuses.kIntake);
   private final TalonFX feederRight =
-      new TalonFX(IntakeConstants.FeederRightID, CanBuses.kMechanisms);
+      new TalonFX(IntakeConstants.FeederRightID, CanBuses.kIntake);
 
   private final MotionMagicVoltage leftPivotRequest = new MotionMagicVoltage(0);
   private final MotionMagicVoltage rightPivotRequest = new MotionMagicVoltage(0);

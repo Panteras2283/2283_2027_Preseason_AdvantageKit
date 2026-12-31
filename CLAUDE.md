@@ -35,7 +35,7 @@ This table is only for the playground. What you know about WPILib 2026 does not 
 | Origin at the blue corner, +X toward red | Origin at the **center**, +X toward the **blue** wall |
 | Flip the stick on the **red** alliance | Flip it on the **blue** alliance |
 | Red = blue rotated 180°: `(length - x, width - y)` | Red = blue rotated 180°: `(-x, -y)`. Only if the 2027 field is rotated too; if it is mirrored, `(-x, y)`. Confirm it after kickoff |
-| `new TalonFX(id)`, `new SparkMax(id, type)` | `new TalonFX(id, CanBuses.kMechanisms)`, `new SparkMax(CanBuses.kSparksPort, id, type)` |
+| `new TalonFX(id)`, `new SparkMax(id, type)` | `new TalonFX(id, CanBuses.kFeeding)`, `new SparkMax(CanBuses.kFeedingPort, id, type)` |
 | `CommandXboxController`, `.a()`, `.pov(180)` | Here, `CommandGamepad`, `.faceDown()`, `.dpadDown()`. It has its own 10% deadband, and a D-pad diagonal presses **two** buttons |
 | `ChassisSpeeds.vxMetersPerSecond` | `ChassisVelocities.vx` |
 | `kZero`, `kBlue`, `kForward` | `ZERO`, `BLUE`, `FORWARD` |
@@ -85,7 +85,7 @@ Only in `Systemcore_Playground`:
 - `XIOBlank` is not in the repo either: `@GenerateBlank` creates it at build time.
 - The shooting targets are from the 2026 field, already moved to the 2027 origin.
 - Limelight 2027.0 still reports positions with the old origin; `VisionIOLimelight.java` converts them. PhotonVision already comes in the new one, unless the coprocessor keeps a field uploaded in 2026.
-- Systemcore's S0 is the same bus as the CAN pins on PWR/BRIDGE. That is why the mechanisms are on S1.
+- Systemcore's S0 is the same bus as the CAN pins on PWR/BRIDGE. It is for the PDH. The mechanisms are split by job in `CanBuses.java`: S1 intake, S3 shooter and turret, S4 kicker and spindexer. S2 is free.
 - Systemcore ports start in classic CAN, which is why SPARKs can live with Talon FX. Do not call `setCANBusMode` or `setSystemcoreCANSpeed` on a port with SPARKs.
 - At power-on the heading is 0°, which in 2027 means facing the blue wall. On the blue alliance you have to press Start before driving.
 

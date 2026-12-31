@@ -21,7 +21,7 @@ import org.wpilib.math.filter.Debouncer;
 public class SpindexerIOReal implements SpindexerIO {
   private final SparkFlex SpindexerMotor =
       new SparkFlex(
-          CanBuses.kSparksPort, SpindexerConstants.SpindexerMotorID, MotorType.kBrushless);
+          CanBuses.kFeedingPort, SpindexerConstants.SpindexerMotorID, MotorType.kBrushless);
   private final SparkClosedLoopController closedLoopController =
       SpindexerMotor.getClosedLoopController();
   private final RelativeEncoder encoder = SpindexerMotor.getEncoder();

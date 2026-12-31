@@ -184,20 +184,34 @@ IDs in `TunerConstants.java`.
 
 #### Mechanisms · Systemcore S1
 
-IDs in `IntakeConstants.java`, `TurretConstants.java`, `KickerConstants.java`, `ShooterConstants.java`, `SpindexerConstants.java`.
+IDs in `IntakeConstants.java`.
 
 | ID | Device | Role |
 |--:|---|---|
 | 23 | TalonFX | Intake PivotLeft |
-| 25 | TalonFX | Turret |
-| 26 | TalonFX | Kicker |
-| 27 | TalonFX | Shooter FlywheelRight |
-| 28 | SparkFlex | Spindexer |
-| 29 | TalonFX | Shooter FlywheelLeft |
 | 30 | TalonFX | Intake PivotRight |
 | 31 | TalonFX | Intake FeederRight |
-| 32 | SparkMax | Kicker Roller |
 | 33 | TalonFX | Intake FeederLeft |
+
+#### Mechanisms · Systemcore S3
+
+IDs in `TurretConstants.java`, `ShooterConstants.java`.
+
+| ID | Device | Role |
+|--:|---|---|
+| 25 | TalonFX | Turret |
+| 27 | TalonFX | Shooter FlywheelRight |
+| 29 | TalonFX | Shooter FlywheelLeft |
+
+#### Mechanisms · Systemcore S4
+
+IDs in `KickerConstants.java`, `SpindexerConstants.java`.
+
+| ID | Device | Role |
+|--:|---|---|
+| 26 | TalonFX | Kicker |
+| 28 | SparkFlex | Spindexer |
+| 32 | SparkMax | Kicker Roller |
 
 ### Libraries
 

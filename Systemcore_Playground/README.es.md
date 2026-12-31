@@ -50,7 +50,7 @@ Revisado el 30 de diciembre de 2026. Todo 2027 está en beta: vuelve a revisar l
 ### Antes de moverlo por primera vez
 
 - [ ] **Systemcore:** actualizado y con el número de equipo. La [guía de la wiki](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/systemcore/index.md) lo lleva de la caja a habilitado.
-- [ ] **Cableado:** mecanismos en el puerto **S1** de Systemcore y swerve en la CANivore. Si no es así, cambia `CanBuses.java`.
+- [ ] **Cableado:** intake en el puerto **S1** de Systemcore, shooter y torreta en **S3**, kicker y spindexer en **S4**, y swerve en la CANivore. Si no es así, cambia `CanBuses.java`.
 - [ ] **CAN:** mide 60 Ω en cada bus con el robot apagado. Luego préndelo y revisa que ninguna alerta diga `Disconnected`. Si algo falta, sigue la [guía de CAN](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/can/index.md).
 - [ ] **CANivore:** en `robot.local`, con **Add Package**, instala en Systemcore el paquete [`canivore-usb`](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) de CTRE.
 - [ ] **Firmware:** motores y sensores de CTRE con Phoenix Tuner X Preview; los SPARK con REV Hardware Client 2.
@@ -63,7 +63,18 @@ Revisado el 30 de diciembre de 2026. Todo 2027 está en beta: vuelve a revisar l
 
 ### Los puertos CAN
 
-Los Talon FX y los SPARK pueden ir juntos en S1 porque Systemcore arranca cada puerto en **CAN clásico**. No pases a CAN FD un puerto que tenga SPARK: primero muévelos a otro y cambia `kSparksPort`. La CANivore del swerve sí usa CAN FD, y ahí todo es de CTRE.
+Cada grupo de mecanismos tiene su puerto, así un cable roto solo tumba a ese grupo:
+
+| Puerto | Qué va ahí | IDs |
+|---|---|---|
+| S0 | PDH, y Pneumatic Hub si se usa. Es el mismo bus que los pines CAN de PWR/BRIDGE | ninguno en el código todavía |
+| S1 | Intake | 23, 30, 31, 33 |
+| S2 | Libre, para CAN FD o por si falla la CANivore | |
+| S3 | Shooter y torreta | 27, 29, 25 |
+| S4 | Kicker y spindexer, con los dos SPARK | 26, 32, 28 |
+| CANivore | Swerve | 10 a 22 |
+
+Cada puerto necesita su propio terminador de 120 Ω en la punta. Los Talon FX y los SPARK pueden ir juntos en S4 porque Systemcore arranca cada puerto en **CAN clásico**: no pases ese puerto a CAN FD. La CANivore del swerve sí usa CAN FD, y ahí todo es de CTRE.
 
 ## 🔀 Qué es distinto del proyecto de roboRIO
 

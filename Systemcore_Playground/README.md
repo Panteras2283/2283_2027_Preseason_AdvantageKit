@@ -50,7 +50,7 @@ Checked on December 30, 2026. Everything 2027 is in beta: check the versions aga
 ### Before you move it for the first time
 
 - [ ] **Systemcore:** updated and with the team number set. The [wiki guide](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/systemcore/index.en.md) takes it from the box to enabled.
-- [ ] **Wiring:** mechanisms on Systemcore port **S1** and swerve on the CANivore. If that is not how it is wired, change `CanBuses.java`.
+- [ ] **Wiring:** intake on Systemcore port **S1**, shooter and turret on **S3**, kicker and spindexer on **S4**, and swerve on the CANivore. If that is not how it is wired, change `CanBuses.java`.
 - [ ] **CAN:** measure 60 Ω on each bus with the robot off. Then turn it on and make sure no alert says `Disconnected`. If something is missing, follow the [CAN guide](https://github.com/Panteras2283/2283_Wiki/blob/main/docs/can/index.en.md).
 - [ ] **CANivore:** at `robot.local`, with **Add Package**, install CTRE's [`canivore-usb`](https://github.com/wpilibsuite/SystemcoreTesting/blob/main/CTR-Phoenix.md) package on Systemcore.
 - [ ] **Firmware:** CTRE motors and sensors with Phoenix Tuner X Preview; SPARKs with REV Hardware Client 2.
@@ -63,7 +63,18 @@ Checked on December 30, 2026. Everything 2027 is in beta: check the versions aga
 
 ### The CAN ports
 
-Talon FX and SPARK motors can share S1 because Systemcore starts every port in **classic CAN**. Do not switch a port that has SPARKs to CAN FD: move them to another one first and change `kSparksPort`. The swerve's CANivore does use CAN FD, and everything there is CTRE.
+Each group of mechanisms has its own port, so a broken wire only takes down that group:
+
+| Port | What goes there | IDs |
+|---|---|---|
+| S0 | PDH, and Pneumatic Hub if used. Same bus as the CAN pins on PWR/BRIDGE | none in the code yet |
+| S1 | Intake | 23, 30, 31, 33 |
+| S2 | Free, for CAN FD or if the CANivore fails | |
+| S3 | Shooter and turret | 27, 29, 25 |
+| S4 | Kicker and spindexer, with both SPARKs | 26, 32, 28 |
+| CANivore | Swerve | 10 to 22 |
+
+Each port needs its own 120 Ω terminator at the far end. Talon FX and SPARK motors can share S4 because Systemcore starts every port in **classic CAN**: do not switch that port to CAN FD. The swerve's CANivore does use CAN FD, and everything there is CTRE.
 
 ## 🔀 What is different from the roboRIO project
 

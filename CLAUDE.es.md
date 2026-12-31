@@ -37,7 +37,7 @@ Esta tabla es solo para el playground. Ahí no aplica lo que sabes de WPILib 202
 | Origen en la esquina azul, +X hacia rojo | Origen en el **centro**, +X hacia la pared **azul** |
 | Invertir el stick en alianza **roja** | Invertirlo en alianza **azul** |
 | Rojo = azul girado 180°: `(largo - x, ancho - y)` | Rojo = azul girado 180°: `(-x, -y)`. Solo si la cancha 2027 también es girada; si es de espejo, `(-x, y)`. Confírmalo tras el kickoff |
-| `new TalonFX(id)`, `new SparkMax(id, tipo)` | `new TalonFX(id, CanBuses.kMechanisms)`, `new SparkMax(CanBuses.kSparksPort, id, tipo)` |
+| `new TalonFX(id)`, `new SparkMax(id, tipo)` | `new TalonFX(id, CanBuses.kFeeding)`, `new SparkMax(CanBuses.kFeedingPort, id, tipo)` |
 | `CommandXboxController`, `.a()`, `.pov(180)` | Aquí, `CommandGamepad`, `.faceDown()`, `.dpadDown()`. Zona muerta propia de 10%, y una diagonal de la cruceta presiona **dos** botones |
 | `ChassisSpeeds.vxMetersPerSecond` | `ChassisVelocities.vx` |
 | `kZero`, `kBlue`, `kForward` | `ZERO`, `BLUE`, `FORWARD` |
@@ -87,7 +87,7 @@ Solo en `Systemcore_Playground`:
 - `XIOBlank` tampoco está en el repo: lo crea `@GenerateBlank` al compilar.
 - Las metas de tiro son de la cancha 2026, ya pasadas al origen de 2027.
 - La Limelight 2027.0 todavía entrega posiciones con el origen viejo; `VisionIOLimelight.java` las convierte. PhotonVision ya viene en el nuevo, salvo que el coprocesador conserve una cancha subida en 2026.
-- S0 de Systemcore es el mismo bus que los pines CAN de PWR/BRIDGE. Por eso los mecanismos van en S1.
+- S0 de Systemcore es el mismo bus que los pines CAN de PWR/BRIDGE. Es para el PDH. Los mecanismos se reparten por función en `CanBuses.java`: S1 intake, S3 shooter y torreta, S4 kicker y spindexer. S2 queda libre.
 - Los puertos de Systemcore arrancan en CAN clásico, y por eso los SPARK conviven con los Talon FX. No llames `setCANBusMode` ni `setSystemcoreCANSpeed` en un puerto con SPARK.
 - Al prender, el rumbo es 0°, que en 2027 es mirar a la pared azul. En alianza azul hay que presionar Start antes de manejar.
 
