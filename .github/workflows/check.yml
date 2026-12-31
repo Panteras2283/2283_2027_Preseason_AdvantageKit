@@ -1,0 +1,42 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # one project failing does not hide the other
+      matrix:
+        include:
+          - name: roboRIO project (2026)
+            folder: AdvantageKit_TalonFXSwerveTemplate
+            java: 17
+          - name: Systemcore playground (2027)
+            folder: Systemcore_Playground
+            java: 25
+    defaults:
+      run:
+        working-directory: ${{ matrix.folder }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: ${{ matrix.java }}
+      - run: sh gradlew build
+
+  map:
+    name: Map and docs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 tools/repo_map.py --check

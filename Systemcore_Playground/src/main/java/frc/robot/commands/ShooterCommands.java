@@ -1,0 +1,49 @@
+// Copyright (c) FIRST and other WPILib contributors.
+// Open Source Software; you can modify and/or share it under the terms of
+// the WPILib BSD license file in the root directory of this project.
+
+package frc.robot.commands;
+
+import frc.robot.subsystems.kicker.Kicker;
+import frc.robot.subsystems.shooter.Shooter;
+import frc.robot.subsystems.spindexer.Spindexer;
+import frc.robot.subsystems.superstructure.superstructure;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+
+/** Add your docs here. */
+public class ShooterCommands {
+  public ShooterCommands() {}
+
+  public static Command shootOverride(
+      Shooter shooter, Spindexer spindexer, superstructure superstructure, Kicker kicker) {
+    return Commands.run(
+        () -> {
+          shooter.setTargetRPM(true, superstructure.getSolution().effectiveDistance());
+          kicker.kick(0.85);
+          spindexer.spinClockwise();
+        },
+        shooter,
+        spindexer,
+        kicker,
+        superstructure);
+  }
+
+  public static Command simpleShoot(
+      Shooter shooter,
+      Kicker kicker,
+      Spindexer spindexer,
+      double rpm,
+      superstructure superstructure) {
+    return Commands.run(
+        () -> {
+          shooter.setRPM(true, rpm);
+          kicker.kick(0.85);
+          spindexer.spinClockwise();
+        },
+        shooter,
+        kicker,
+        spindexer,
+        superstructure);
+  }
+}
